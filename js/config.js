@@ -35,7 +35,7 @@ const CONFIG = {
         { label: 'Pakej', href: '#offers' },
         { label: 'Testimoni', href: '#testimonials' },
         { label: 'FAQ', href: '#faq' },
-        { label: 'Kedai', href: 'kedai/' },
+        { label: 'Kedai', href: '/kedai/' },
         { label: 'Hubungi Kami', href: '#contact', isCta: true }
     ],
 
