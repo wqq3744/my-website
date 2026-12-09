@@ -49,6 +49,7 @@ a.buy{display:flex;align-items:center;justify-content:center;gap:8px;min-height:
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
 @media(prefers-reduced-motion:no-preference){.tag{transition:transform .15s}.tag:hover{transform:rotate(-.6deg) translateY(-2px)}}
 @media(max-width:600px){header{padding:22px 16px 18px}.logo{width:60px;height:60px}.pr{font-size:26px}}
+.new{position:absolute;top:10px;right:10px;z-index:2;background:var(--pink);color:#fff;font-size:12px;font-weight:800;letter-spacing:.03em;padding:4px 9px;border-radius:999px}
 </style>
 </head>
 <body>
@@ -70,7 +71,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
 <script>
 {
 const P=[
-["KECREA Electric Meat Grinder 2L Stainless Steel Food Chopper 2-Speed 4-Blade","RM28.29","10k+","9zzvnujjhh","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mwfgodjvsv7zd5"],
+["KECREA Electric Meat Grinder 2L Stainless Steel Food Chopper 2-Speed 4-Blade","RM28.29","10k+","9zzvnujjhh","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mwfgodjvsv7zd5","2026-12-09"],
 ["GOOJODOQ 100 Level Adjustable Speed USB Desk Fan Quiet Rechargeable Table Fan","RM59.00","10k+","7pvRgkE9h4","https://down-aka-my.img.susercontent.com/file/cn-11134207-7ras8-mam4esa6q4zd9f"],
 ["Botare AIR-cushion Cheerful Tissue 4-Ply 1280 sheets (4PCS)","RM26.45","200k+","907P4tD5BK","https://down-tx-my.img.susercontent.com/file/cn-11134207-7r98o-lxt60l36000z50"],
 ["TYESO Roam Tumbler Dual Sip Stainless Steel Leak-proof (600-1200ml)","RM52.16","200k+","60TnVNYXY9","https://down-tx-my.img.susercontent.com/file/my-11134207-820lc-mqzpu1lu07iab0"],
@@ -212,8 +213,10 @@ const P=[
 ["Thick Kitchen Cleaning Wipes 80pcs (5 Packs)","RM7.89","60k+","qlhMGHuTg","https://down-tx-my.img.susercontent.com/file/sg-11134201-7rcd9-m6eilk682ah569"],
 ["TP-Link Tapo C320WS / C310 2K Outdoor Camera","RM220.00","5k+","4B29KOEhue","https://down-tx-my.img.susercontent.com/file/my-11134207-820ld-mqmqhlhgstfxeb"]
 ];
+const NEWDAYS=14;
 const C=[
 ["Semua",null],
+["🆕 Baru",null],
 ["Kipas",/fan|kipas/i],
 ["Kereta",/car |dashcam|dash cam|dvr|motul|chain lube|jump starter|steering|perodua|car$|car player|perfume|fragrance/i],
 ["CCTV",/cctv|camera c|tapo|camera wifi|security cam|xiaomi.*camera|srihome|smart camera/i],
@@ -223,20 +226,23 @@ const C=[
 ["Rumah & dapur",/tissue|tisu|wipes|dish|rack|mat|garbage|vacuum cleaner|storage|tool|drill|wrench|spanar|pet |kerusi|chair|koolfever|sambal|jeruk|shaver|grinder|chopper/i],
 ["Fesyen & travel",/jacket|windbreaker|pants|seluar|new balance|backpack|luggage|pop mart|gold/i]
 ];
-const catOf=n=>{for(let i=1;i<C.length;i++){if(C[i][1].test(n))return C[i][0]}return "Lain-lain"};
+const catOf=n=>{for(let i=2;i<C.length;i++){if(C[i][1].test(n))return C[i][0]}return "Lain-lain"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const items=P.map(([n,p,s,code,img])=>({n,p,s,code,img,c:catOf(n)}));
+const BL=["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"];
+const now=Date.now();
+const items=P.map(([n,p,s,code,img,d],ix)=>{const t=d?Date.parse(d+"T00:00:00+08:00"):0;return {n,p,s,code,img,c:catOf(n),ix,t,isNew:!!t&&now-t<NEWDAYS*864e5,dl:t?(+d.slice(8,10))+" "+BL[+d.slice(5,7)-1]:""}});
+const byNew=(a,b)=>(b.t-a.t)||(a.ix-b.ix);
 const grid=document.getElementById("grid"),q=document.getElementById("q"),chips=document.getElementById("chips"),cnt=document.getElementById("count"),empty=document.getElementById("empty");
 let cur="Semua";
 try{const k=localStorage.getItem("nww-cat");if(k&&C.some(c=>c[0]===k))cur=k}catch(e){}
 const draw=()=>{
  const t=q.value.trim().toLowerCase();
- const list=items.filter(i=>(cur==="Semua"||i.c===cur)&&(!t||i.n.toLowerCase().includes(t)||i.c.toLowerCase().includes(t)));
- grid.innerHTML=list.map(i=>{const m=i.p.match(/^RM(.*)$/);const price=m?'<small>RM</small>'+esc(m[1]):'<small>Lihat harga</small>';return '<article class="tag"><img class="pic" loading="lazy" alt="" src="'+esc(i.img)+'" onerror="this.remove()"><span class="cat">'+esc(i.c)+'</span><div class="nm">'+esc(i.n)+'</div><div class="row"><span class="pr">'+price+'</span>'+(i.s?'<span class="sold">'+esc(i.s)+' terjual</span>':'')+'</div><a class="buy" href="https://s.shopee.com.my/'+encodeURIComponent(i.code)+'" target="_blank" rel="noopener">Beli di Shopee</a></article>'}).join("");
- cnt.textContent=list.length+" barang"+(cur!=="Semua"?" dalam "+cur:"");
+ const list=items.filter(i=>(cur==="Semua"||(cur==="🆕 Baru"?i.isNew:i.c===cur))&&(!t||i.n.toLowerCase().includes(t)||i.c.toLowerCase().includes(t))).sort(byNew);
+ grid.innerHTML=list.map(i=>{const m=i.p.match(/^RM(.*)$/);const price=m?'<small>RM</small>'+esc(m[1]):'<small>Lihat harga</small>';return '<article class="tag"><img class="pic" loading="lazy" alt="" src="'+esc(i.img)+'" onerror="this.remove()">'+(i.isNew?'<span class="new">BARU · '+esc(i.dl)+'</span>':'')+'<span class="cat">'+esc(i.c)+'</span><div class="nm">'+esc(i.n)+'</div><div class="row"><span class="pr">'+price+'</span>'+(i.s?'<span class="sold">'+esc(i.s)+' terjual</span>':'')+'</div><a class="buy" href="https://s.shopee.com.my/'+encodeURIComponent(i.code)+'" target="_blank" rel="noopener">Beli di Shopee</a></article>'}).join("");
+ cnt.textContent=cur==="🆕 Baru"?list.length+" barang baru (ditambah dalam "+NEWDAYS+" hari)":list.length+" barang"+(cur!=="Semua"?" dalam "+cur:"");
  empty.hidden=list.length>0;
 };
-chips.innerHTML=C.map(c=>'<button type="button" data-c="'+esc(c[0])+'" aria-pressed="'+(c[0]===cur)+'">'+esc(c[0])+'</button>').join("");
+chips.innerHTML=C.map(c=>'<button type="button" data-c="'+esc(c[0])+'" aria-pressed="'+(c[0]===cur)+'">'+esc(c[0])+(c[0]==="🆕 Baru"?' ('+items.filter(i=>i.isNew).length+')':'')+'</button>').join("");
 chips.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.c;for(const x of chips.children)x.setAttribute("aria-pressed",x===b);try{localStorage.setItem("nww-cat",cur)}catch(e){}draw()});
 q.addEventListener("input",draw);
 draw();
