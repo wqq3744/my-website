@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kedai NO Was Was | SwapFix</title>
+<meta name="description" content="140+ barang best pilihan NO Was Was di Shopee: kipas, CCTV, powerbank, gadget, barang kereta dan rumah.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly kedai runcit, cepat dan jelas, untuk orang yang datang dari bio TikTok/IG
+   IDEA: rak kedai penuh tanda harga gantung
+   PICTURE: kad tanda harga (tag berlubang) dengan harga besar
+   COLOUR and TYPE: navy logo NO Was Was, kuning beg, merah jambu untuk "terjual"; Schibsted Grotesk
+   LAYOUT: kepala navy, cari + cip kategori melekat, grid tag yang jadi satu lajur di phone */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#0b1326);--ink:light-dark(#0f1c3a,#f3efe2);--navy:#10204a;--yel:#ffc928;--card:light-dark(#ffffff,#16244a);--mute:light-dark(#5b6275,#aab2c8);--line:light-dark(#e3ddcc,#25345e);--pink:#ff5d73}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:28px max(5vw,16px) 22px}
+.hd{max-width:1240px;margin:auto;display:flex;gap:18px;align-items:center}
+.logo{flex:none;width:76px;height:76px;border-radius:50%;background:#0a1734;display:grid;place-items:center;box-shadow:0 0 0 3px var(--yel)}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.sub{margin:6px 0 0;color:#cdd5ea;font-size:16px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.bi{max-width:1240px;margin:auto}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+input:focus{outline:none;border-color:var(--yel);box-shadow:0 0 0 3px #ffc92855}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips button{flex:none;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#10204a}
+.chips button:focus-visible,a.buy:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:18px max(5vw,16px) 48px}
+.count{color:var(--mute);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.tag{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 16px;padding:18px 18px 16px 22px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 0 var(--line)}
+.tag::before{content:"";position:absolute;left:-7px;top:22px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.pic{aspect-ratio:1;width:100%;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
+.back{display:inline-block;margin-top:10px;color:var(--yel);font-weight:700;text-decoration:none}
+.cat{font-size:13px;color:var(--mute);font-weight:700}
+.nm{font-weight:700;font-size:16px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto}
+.pr{font-size:30px;font-weight:800;line-height:1;white-space:nowrap}
+.pr small{font-size:15px;font-weight:700;margin-right:2px}
+.sold{font-size:13px;font-weight:700;color:#fff;background:var(--pink);border-radius:999px;padding:3px 10px;white-space:nowrap}
+a.buy{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;background:var(--navy);color:#fff;text-decoration:none;font-weight:800}
+:root:not([data-theme=light]) a.buy{background:light-dark(var(--navy),var(--yel));color:light-dark(#fff,#10204a)}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
+@media(prefers-reduced-motion:no-preference){.tag{transition:transform .15s}.tag:hover{transform:rotate(-.6deg) translateY(-2px)}}
+@media(max-width:600px){header{padding:22px 16px 18px}.logo{width:60px;height:60px}.pr{font-size:26px}}
+</style>
+</head>
+<body>
+<header><div class="hd">
+<div class="logo" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M9 14h22l-2 20H11z" fill="#ffc928"/><path d="M14 14v-3a6 6 0 0 1 12 0v3" fill="none" stroke="#ffc928" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="21" r="1.8" fill="#10204a"/><circle cx="24" cy="21" r="1.8" fill="#10204a"/><path d="M15 26q5 4 10 0" fill="none" stroke="#10204a" stroke-width="2" stroke-linecap="round"/></svg></div>
+<div><h1>NO Was Was</h1><p class="sub">Barang best pilihan kami di Shopee. Tekan "Beli di Shopee" untuk terus ke produk.</p><a class="back" href="../">&larr; Servis baiki PC &amp; laptop SwapFix</a></div>
+</div></header>
+<div class="bar"><div class="bi">
+<label for="q" style="position:absolute;left:-9999px">Cari barang</label>
+<input id="q" type="search" placeholder="Cari barang: kipas, cctv, powerbank…" autocomplete="off">
+<div class="chips" id="chips" role="group" aria-label="Kategori"></div>
+</div></div>
+<main>
+<p class="count" id="count"></p>
+<div class="grid" id="grid"></div>
+<p class="empty" id="empty" hidden>Tak jumpa barang tu. Cuba perkataan lain.</p>
+</main>
+<footer>Harga dan jumlah terjual mungkin berubah. Harga sebenar ikut Shopee.</footer>
+<script>
+{
+const P=[
+["GOOJODOQ 100 Level Adjustable Speed USB Desk Fan Quiet Rechargeable Table Fan","RM59.00","10k+","7pvRgkE9h4","https://down-aka-my.img.susercontent.com/file/cn-11134207-7ras8-mam4esa6q4zd9f"],
+["Botare AIR-cushion Cheerful Tissue 4-Ply 1280 sheets (4PCS)","RM26.45","200k+","907P4tD5BK","https://down-tx-my.img.susercontent.com/file/cn-11134207-7r98o-lxt60l36000z50"],
+["TYESO Roam Tumbler Dual Sip Stainless Steel Leak-proof (600-1200ml)","RM52.16","200k+","60TnVNYXY9","https://down-tx-my.img.susercontent.com/file/my-11134207-820lc-mqzpu1lu07iab0"],
+["GOOJODOQ J201 TWS Bluetooth 5.3 Wireless Earphones","RM30.00","90k+","9V3ffoSmI9","https://down-tx-my.img.susercontent.com/file/cn-11134207-7r98o-lpivpy7yt5r4d4"],
+["GOOJODOQ Mini Fan High Speed Rechargeable Handheld Turbo Fan","RM43.00","30k+","60TnVNlbNN","https://down-tx-my.img.susercontent.com/file/cn-11134207-7ras8-m8py9z9yrc0i97"],
+["1080P Dual-Camera Car DVR 3.16\" IPS Screen Front and Interior","RM123.06","58","1qeEXj9ESd","https://down-tx-my.img.susercontent.com/file/sg-11134201-7rd73-lufu3evxnk9vdb"],
+["Kitchen Cleaning Wet Wipes 80pcs (4 Packs) Lap Basah Dapur","RM4.00","10k+","5AugVr5cJ9","https://down-tx-my.img.susercontent.com/file/my-11134207-7r98t-lop5s7q2ndzu07"],
+["DJI Osmo Pocket 3 / Creator Combo","RM2,225.00","","7pvRgl0U2l","https://down-tx-my.img.susercontent.com/file/my-11134207-820lc-mimmi9pfn5s124"],
+["GOOJODOQ Mini Fan Display High Speed Handheld Turbo Fan","RM43.00","100k+","3VmSWnOojB","https://down-tx-my.img.susercontent.com/file/sg-11134201-7rd72-m7hp5ytkvkx598"],
+["Diamond Coating 300ml Ceramic Quick Coating Spray Car Polish","RM13.90","80k+","2gDLXGamyy","https://down-tx-my.img.susercontent.com/file/my-11134201-820lf-mtokib7cp0qr3c"],
+["TYESO Tumbler 600-1200ml Vacuum Insulated Cup with Handle","RM54.90","4k+","8fUYgIJNWq","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mp7t3u6eqayo56"],
+["70mai A210 Car Dashcam Dual Front and Rear Full HD+ HDR","RM275.00","10k+","1157YCug2N","https://down-tx-my.img.susercontent.com/file/my-11134207-820lh-mscjwe1rn85mc4"],
+["TORRAS 8K HD Privacy Anti-Spy Tempered Glass Screen Protector","RM53.00","10k+","7pvRgle55q","https://down-tx-my.img.susercontent.com/file/my-11134207-820le-mt7x6po65bls1e"],
+["SOARFLY 8 Inch Portable Camping Fan Cordless Rechargeable","RM35.90","20k+","6q2uUvlKE8","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mnbb30jssr2dfd"],
+["Montigo Ace Bottle Mega 950ml Stainless Steel","RM139.59","60k+","9KkFTWkXSD","https://down-tx-my.img.susercontent.com/file/my-11134207-7r98u-lwfk2d830ynee0"],
+["VTOMAN V6 Plus Car Jump Starter 10000mAh","RM209.00","212","BW0YgTXbJ","https://down-tx-my.img.susercontent.com/file/cn-11134207-7ras8-md44rbpxjfks12"],
+["V380 66W Super Fast Charging Power Bank K7","RM49.05","50k+","1W1O98SetR","https://down-tx-my.img.susercontent.com/file/my-11134207-820l8-mnjeryaj5amb4d"],
+["TP-Link Tapo C530WS / C510W Outdoor CCTV Camera","RM227.00","7k+","4VeziePtrK","https://down-tx-my.img.susercontent.com/file/my-11134207-820la-mqlt47lpznr41e"],
+["Montigo Cozy Linen Ace Bottle Mega 950ml","RM108.80","10k+","40ij7jZmHF","https://down-tx-my.img.susercontent.com/file/my-11134207-820l7-mntsbbjru2o3b2"],
+["AULA F75 Mechanical Keyboard 75% RGB Tri-Mode Gasket","RM239.29","20k+","2gDLXHjBWG","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mwb7se47wj6724"],
+["UGREEN 200W 25000mAh Nexode Laptop Power Bank","RM202.73","","4VezifzWD7","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-ml4mmaykn8qwac"],
+["Xiaomi Smart Camera C400 4MP 360° AI Human Detection CCTV","RM189.00","2k+","9KkFTYo899","https://down-tx-my.img.susercontent.com/file/my-11134207-7rase-m13wqwknilb580"],
+["5L Wash and Wax Nano Car Shampoo Sabun Cuci Kereta","RM15.00","10k+","3LT2KXGTLI","https://down-tx-my.img.susercontent.com/file/my-11134207-820ld-ms03qk6sqeiq5a"],
+["RoyoPanda Hanging Soft Facial Tissue (5 Packs)","RM19.00","100k+","70MKhHALkv","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mthtpallokqo71"],
+["KEELAT 6/8/10 inch Battery Fan Camping Car Mini Fan","RM61.00","4k+","1CaMPjnWN","https://down-tx-my.img.susercontent.com/file/my-11134207-7r98o-lxwipbpzz6ga3b"],
+["Kermit Kerusi Lipat Camping Chair Heavy Duty","RM12.75","10k+","9V3ffsFgKF","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasf-mbd8j5cyqk6i21"],
+["BOYA mini 2 Wireless Microphone AI Noise Cancelling","RM141.55","8k+","9KkFTZNSwR","https://down-tx-my.img.susercontent.com/file/cn-11134207-7ras8-mb3idueguqth1b"],
+["TP-Link Tapo C211/C210/C200 Pan Tilt 360 Wireless CCTV","RM141.00","20k+","6L6du3hcKj","https://down-tx-my.img.susercontent.com/file/my-11134207-820lb-mqlx9r7itwjl30"],
+["TESSAN Universal Travel Adapter USB + Type C","RM58.92","30k+","3qPIvSvbSP","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mvvg5vxecgea0b"],
+["KATHWI Mountain Forest Car Fragrance","RM19.50","40k+","4LLZWO2ZGU","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mqbfq6boi8ld0f"],
+["TYESO TS-8866 / TS-8868 Vacuum Tumbler 900ml/1200ml","RM63.90","5k+","60TnVS4suS","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mp7t4i023oci6b"],
+["TOYO-G Chain Lube Spray 300ml","RM15.90","10k+","2qWljdLGrh","https://down-tx-my.img.susercontent.com/file/b4838d4165d5e4854960d2a4ac118bee"],
+["UGREEN 60W USB C to Type-C Fast Charge Cable","RM10.90","60k+","AAJMT72Dnt","https://down-tx-my.img.susercontent.com/file/cn-11134207-7r98o-lpq5tvnkrebfd0"],
+["DAGMARA DIW01-800 Cordless Impact Wrench Brushless","RM217.55","10k+","3VmSWraOuu","https://down-tx-my.img.susercontent.com/file/my-11134207-820le-mkneb6zxvxfqc4"],
+["TYESO TS-8829 / TS-8830 Vacuum Tumbler 1050ml/1200ml","RM69.90","7k+","1BOXkZngPn","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mp98g7iv6eww04"],
+["VANZO LX Dashboard Car Perfume 1616 Secret Musk","RM28.90","20k+","4fyPv0ksSW","https://down-tx-my.img.susercontent.com/file/sg-11134201-82585-mt5gc0dcs9omfb"],
+["UGREEN Magnetic Wireless 10000mAh Power Bank","RM92.91","70k+","LpQl39Puc","https://down-tx-my.img.susercontent.com/file/cn-11134207-7ras8-mdk178t0jyx03e"],
+["70mai A410 Neo Dashcam 2.5K HDR Dual Channel GPS","RM280.00","30k+","1gKoLV87ea","https://down-tx-my.img.susercontent.com/file/my-11134207-820l9-mvo2ct5rxpu11e"],
+["Montigo Atlas Ace Bottle Medium 530ml","RM79.41","9k+","5LE6iF3eMy","https://down-tx-my.img.susercontent.com/file/my-11134207-7r98r-lu5unjgrqggd1b"],
+["Xiaomi CCTV C300 Smart Camera 360° 2K Indoor","RM175.00","10k+","5fqx6rA53r","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasj-m13oqfjgr5rv30"],
+["UGREEN 100W 5A USB-C to C Cable PD3.0 Nylon","RM19.45","1k+","3B9c8GxGRW","https://down-tx-my.img.susercontent.com/file/my-11134207-820lf-mtqhn8jjlzwlb9"],
+["GOOJODOQ Bluetooth Headphones 5.3","RM20.00","30k+","4B29K739Om","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mrjn7heen212a9"],
+["TYESO Pink Floral Insulated Tumbler with Straw","RM79.90","436","6L6du62jtT","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mpbmea7lcwel5d"],
+["ELGINI E16133 Hooded Windbreaker Water-Resistant S-XXL","RM46.90","30k+","AUwCrkrPky","https://down-tx-my.img.susercontent.com/file/sg-11134202-7reod-m2z34xykj3d5fa"],
+["UGREEN 20000mAh 22.5W Power Bank LED Display","RM84.55","40k+","7AfktdClXV","https://down-tx-my.img.susercontent.com/file/cn-11134207-7ras8-mdk14vatoj2ccc"],
+["POP MART We are Twinkle Twinkle Plush Pendant Blind Box","RM55.80","5k+","8VB8U5HWLN","https://down-tx-my.img.susercontent.com/file/my-11134207-820lb-mk3bqgumlqmg8e"],
+["Motul 7100 10W40 / 15W50 Fully Synthetic 4T Engine Oil","RM37.00","10k+","9fN5sEGaL6","https://down-tx-my.img.susercontent.com/file/my-11134207-820lb-mrzqqwlp39j64b"],
+["HONOR 600 Pro 5G Smartphone","RM2,949.00","4k+","7AfktdZnOL","https://down-tx-my.img.susercontent.com/file/my-11134207-820li-mwguez7jp43l94"],
+["TORRAS Q3Air Magnetic Case for iPhone","RM307.00","2k+","9AQpHJaMXR","https://down-tx-my.img.susercontent.com/file/my-11134207-820ld-mt1iqwse3vgh86"],
+["Montigo Midtown Ace Bottle Medium 530ml","RM79.41","20k+","7KzB5wlOjS","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasa-m1mj5kyr59my3d"],
+["ROADCAM WIFI X3 Dash Cam Dual Channel 1080P","RM103.40","100k+","4qHq7M4kII","https://down-tx-my.img.susercontent.com/file/my-11134207-820le-mm9su7l052is8d"],
+["TP-Link Tapo C230 5MP 3K Pan/Tilt WiFi Camera","RM139.00","9k+","3qPIvWHLt6","https://down-tx-my.img.susercontent.com/file/my-11134207-820ld-mqlvj4bz6xvw74"],
+["UGREEN 65W GaN Charger Foldable 3 Ports","","10k+","4fyPv3HgaV","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mrvb2g3w93wo74"],
+["RoyoPanda Soft Thickened Facial Tissues (30 Packs)","RM24.10","100k+","2qWljgYQXb","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mp1r9uq1sx6o77"],
+["UGREEN Wireless Mouse 6 Silent Buttons 2.4G","RM34.82","90k+","7fc1UZOxoC","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mf6lvnkgcjyj87"],
+["HONOR X9d 5G Smartphone 108MP 8300mAh","RM1,998.90","10k+","6L6du7YRIe","https://down-tx-my.img.susercontent.com/file/my-11134207-820l6-mwgudt5abv2p8b"],
+["UGREEN 60W USB C to USB C Nylon Braided Cable","RM14.45","70k+","1CaMU54fP","https://down-tx-my.img.susercontent.com/file/cn-11134207-7ras8-m5wj2oddls7ld4"],
+["Jeruk Mangga Papa Laris 2.0 120G","RM12.90","100k+","6L6du7ojSH","https://down-tx-my.img.susercontent.com/file/my-11134207-820li-mji92zse0uf9a7"],
+["Xiaomi Mijia Electric Shaver S100 Type-C","RM23.80","20k+","1qeEXrBZLF","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasc-m9vej593lhb408"],
+["KATHWI Mountain Forest Car Fragrance Joyful Holiday","RM19.50","2k+","6L6du83ibw","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mve4xnbp98g5c2"],
+["KING KONG Screen Protector for iPhone","RM10.06","300k+","3LT2KcfXOX","https://down-tx-my.img.susercontent.com/file/my-11134207-820lf-moevj85e9gy7a5"],
+["UGREEN 5 in 1 USB C Hub HDMI 4K PD100W","RM65.90","20k+","9pgW4ZPamI","https://down-tx-my.img.susercontent.com/file/sg-11134201-8259l-mqvmmdyrw7bd21"],
+["BAGSMART Travel Backpack 28-38L Expandable 15.6\" Laptop","RM228.00","10k+","7KzB5ygKNE","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mvobntd47uv911"],
+["UGREEN Vertical Ergonomic Wireless Silent Mouse","RM63.92","10k+","8AYI5VhlGm","https://down-tx-my.img.susercontent.com/file/cn-11134207-7ras8-mbrlabjd4vgr47"],
+["UGREEN UNO RobotGaN 65W Charger","RM148.31","5k+","3g5sjF8Rpn","https://down-tx-my.img.susercontent.com/file/cn-11134207-7r98o-m02hixshcdhqb8"],
+["120 Pcs Drawstring Garbage Bag","RM13.00","30k+","4B29KAEFBh","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mpaaitx63xu6a5"],
+["GOOJODOQ Foldable Bluetooth Headphones HiFi","RM35.00","20k+","7Afktg8BYd","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mh2vbfeq8f0q96"],
+["Montigo Creamsicle Ace Bottle Mini 410ml","RM66.58","30k+","2qWljiWrYP","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasd-m0schsuhe6mz05"],
+["Baseus 22.5W/45W Power Bank Built-in Dual Cable","RM119.00","90k+","1W1O9GlQRc","https://down-tx-my.img.susercontent.com/file/my-11134207-820le-mwf60ds8sg0eb0"],
+["GOOJODOQ Waterproof IP67 Smart Watch","RM62.00","40k+","AAJMTCHni8","https://down-tx-my.img.susercontent.com/file/my-11134207-7r98z-lyxbf8abpvts70"],
+["Men's Cargo Work Pants 6 Pocket Cotton","RM14.38","45","6L6du9fXMZ","https://down-tx-my.img.susercontent.com/file/sg-11134201-824j2-mf5t27u1tsst94"],
+["UGREEN Qi2 25W Magnetic Car Wireless Charger","RM105.73","1k+","1W1O9H23uy","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mfs0qh6ln0nebb"],
+["UGREEN Ultra-thin Magnetic 5000mAh Power Bank","RM125.55","10k+","1W1O9HBgcS","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mplmbn0fvh8vec"],
+["Handheld Cordless Vacuum Cleaner Vacuum + Mop","RM94.80","1k+","8fUYgRseXd","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-ms3wdpm0wfsy80"],
+["TESSAN Tower Extension Plug with USB + Type C","RM65.99","20k+","3qPIvZFS8Y","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mmbfubg12rdbb9"],
+["Seluar Dalam Boxer Lelaki 5 Helai","RM9.30","200k+","7fc1UcAHHT","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasj-m0fgy4n9b1hg67"],
+["TORRAS Anti-Yellow Magnetic Clear Case for iPhone","RM58.00","7k+","7AfkthLjk7","https://down-tx-my.img.susercontent.com/file/my-11134207-820li-mum1jnj7ilfod0"],
+["Diatom Mud Absorbent Non-Slip Kitchen/Bathroom Mat","RM39.80","7k+","W8qxRoti2","https://down-tx-my.img.susercontent.com/file/6859afcbeb3b4446aae75383388743d5"],
+["Tyeso Tumbler with Handle 600-1200ml 304 Stainless Steel","RM51.06","200k+","80ErtEV0Vx","https://down-tx-my.img.susercontent.com/file/my-11134207-820lh-mn43chw3deyu75"],
+["MeeGoo 3 Channel Dash Cam 1080P Night Vision","RM74.88","365","80ErtEdwbX","https://down-tx-my.img.susercontent.com/file/my-11134207-820lg-mrieste6vj0h49"],
+["UGREEN MFi USB A to Lightning Cable Nylon","RM25.22","1k+","AAJMTEV9dj","https://down-tx-my.img.susercontent.com/file/my-11134207-820l4-ms0xs4sntzig68"],
+["Tool Set Box 46/82Pcs Spanar Heavy Duty","RM14.90","10k+","70MKhPpOGf","https://down-tx-my.img.susercontent.com/file/my-11134207-820l7-mpak8dr23qq6d5"],
+["Sambal Hitam Pahang Extra Pedas Kuala Lipis 200g","RM20.00","437","LpQlAJih2","https://down-tx-my.img.susercontent.com/file/my-11134207-820le-mr16zuhq31fob8"],
+["Fador 2/3 Tier Rak Pinggan Dish Rack Stainless Steel","RM32.74","4k+","5fqx6y7SXJ","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasg-mcbw873uxevfd0"],
+["UGREEN 20W USB C Charger PD3.0 Mini","RM28.82","100k+","6AnDhtEM5O","https://down-tx-my.img.susercontent.com/file/sg-11134201-825ba-mqq01rgc8sun73"],
+["TP-Link Tapo C325WB ColorPro Outdoor Camera","RM220.00","3k+","7VIbILEmMN","https://down-tx-my.img.susercontent.com/file/my-11134207-820lf-mqm059mbqxot66"],
+["Koolfever Spray 100ml","RM22.56","40k+","40ij7uZjZD","https://down-tx-my.img.susercontent.com/file/my-11134201-7r98v-lskt7hsvf480b2"],
+["MODOFO HY300 PRO Projector 4K Wireless Mini","RM150.50","10k+","3VmSWzlbbX","https://down-tx-my.img.susercontent.com/file/my-11134207-820l7-mm9qznw2fklda1"],
+["UGREEN 65W/100W UNO RobotGaN Charger","RM129.90","7k+","3g5sjIpAGW","https://down-tx-my.img.susercontent.com/file/sg-11134201-824ii-mq1ajri5faizc0"],
+["UGREEN Smart Tag Anti Lost Bluetooth Tracker","RM46.55","40k+","5LE6iMsJ4I","https://down-tx-my.img.susercontent.com/file/cn-11134207-7ras8-m6xeq9irn2x7ed"],
+["Perodua GR Steering Myvi Bezza Axia Alza","RM280.00","220","40ij7v6BKz","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasf-m6y2vgo4wvi150"],
+["PC Desktop Gaming CPU","RM2,000.00","781","9V3fg1oGij","https://down-tx-my.img.susercontent.com/file/29b150604428423d7c302f9481c0d31c"],
+["GOOJODOQ GFS007 100 Speed Mini Handheld Fan LED Display","RM43.00","60k+","9AQpHPy8Ah","https://down-tx-my.img.susercontent.com/file/my-11134207-7rase-m7hmmkjpslzs9a"],
+["RoyoPanda Tisu Gantung (12 Packs)","RM33.99","70k+","40ij7vMxKz","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mp1r94whbo5o15"],
+["UGREEN Car Jump Starter Powerbank 1000A 12000mAh","RM294.00","3k+","3g5sjJWTVU","https://down-tx-my.img.susercontent.com/file/sg-11134201-82580-mqmsrot90rggbd"],
+["UGREEN Suction Cup Magnetic Phone Holder Foldable","RM27.06","10k+","7VIbIMRELl","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-me89bj3c6gasc3"],
+["UGREEN 200W Nexode Power Bank 25000mAh PD3.1","RM199.00","10k+","2VtvLAnuOl","https://down-tx-my.img.susercontent.com/file/sg-11134201-825ba-mvzrbar4xg5ded"],
+["ROJECO 2L Pet Automatic Feeder WiFi","RM99.00","743","4fyPv9oSZ2","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mhvjwghu35du26"],
+["SriHome SP028 WiFi CCTV 1080P 360° Waterproof","RM123.70","100k+","1157YQC6yZ","https://down-tx-my.img.susercontent.com/file/my-11134207-7r98x-lm0fbda2qe1i34"],
+["Kenwood Android Car Player 9/10\" 8GB+128GB","RM100.00","80","50bGJm0b1S","https://down-tx-my.img.susercontent.com/file/my-11134207-820l5-mtqk28iq2z2gd8"],
+["UGREEN 20W PD Fast USB Charger QC 4.0","RM28.16","200k+","9KkFTo5rCj","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mscfnlyanoxs23"],
+["Pet Carrier Beg Kucing Cat Backpack","RM21.50","30k+","5LE6iSOjDs","https://down-tx-my.img.susercontent.com/file/my-11134207-7ras9-mclw59mx7k0l7e"],
+["KEELAT 110pcs Hand Tools Box Heavy Duty Spanar Set","RM171.00","2k+","2LaV8wj9et","https://down-tx-my.img.susercontent.com/file/my-11134207-820l7-mh8ioeem1urs95"],
+["TYESO Roamer Tumbler Dual Sip Leak-proof","RM55.71","60k+","AUwCrxHIQV","https://down-tx-my.img.susercontent.com/file/my-11134207-820li-mvfh1ssfot1d9b"],
+["Furycube 2PCS HD Privacy Screen Protector for iPhone","RM12.06","40k+","4fyPvEmRMe","https://down-tx-my.img.susercontent.com/file/my-11134207-820lg-mj6oiah6lerr6a"],
+["Sony PlayStation 5 Slim 1TB","RM3,298.00","2k+","1gKoLj7PsJ","https://down-tx-my.img.susercontent.com/file/my-11134207-7r98q-lo3iodpqdsxo2e"],
+["Niimbot B1 Label Printer Mini Label Maker","RM35.98","7k+","6L6duIuBjP","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mmzhedvxtlok86"],
+["Auremi Gap Storage Organizer Magnetic Foldable","RM40.74","2k+","5LE6iT705w","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasf-mcgqri8bwfn353"],
+["Mcdodo Auto Power Off USB-C Fast Charging Cable","RM17.90","1k+","3qPIviKLFC","https://down-tx-my.img.susercontent.com/file/my-11134207-820lg-msteogdqfy0y13"],
+["SriHome 1080P WiFi CCTV Night Vision SH025","RM98.00","100k+","6AnDi0GxW8","https://down-tx-my.img.susercontent.com/file/my-11134207-7r98t-lntz5w29hzsta1"],
+["POH KONG 999.9 Gold Bunga Raya Gold Bar 1.5G","RM1,316.00","4k+","4LLZWdWo2I","https://down-tx-my.img.susercontent.com/file/my-11134207-820la-mrsfud4n56o4c7"],
+["DAGMARA DCD03 20V Cordless Drill Brushless","RM149.00","10k+","3B9c8Uj9Yg","https://down-tx-my.img.susercontent.com/file/my-11134207-820lb-mviyffx7xfk958"],
+["Portable Hanging Neck Fan Leafless Rechargeable","RM49.90","10k+","2VtvLGq5hK","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasj-mc3cvefikcd22f"],
+["Xiaomi Camera C300 Mi Home 360° 2K CCTV","RM148.00","6k+","9fN5sRYIL7","https://down-tx-my.img.susercontent.com/file/my-11134207-820lb-mhtz2poyo6bq98"],
+["GOOJODOQ Portable Wi-Fi Mini 8K Projector","RM999.00","2k+","9AQpHWhtir","https://down-tx-my.img.susercontent.com/file/cn-11134207-7r98o-lom2d9jlyusa99"],
+["UGREEN Car Phone Holder Auto Clamping Air Vent","RM33.16","10k+","1W1O9RGVzr","https://down-tx-my.img.susercontent.com/file/cn-11134207-7r98o-lvy2yqu4zbqbe6"],
+["JisuLife Life7 3-in-1 Handheld Fan 5000mAh","RM74.45","20k+","3VmSX7HhVD","https://down-tx-my.img.susercontent.com/file/my-11134207-820l6-mmr5s1bpijgmf3"],
+["TP-Link Tapo C246D Dual Lens 2K Pan/Tilt Camera","RM331.00","2k+","3LT2KoLqEE","https://down-tx-my.img.susercontent.com/file/my-11134207-820lc-mqlxcqztcaa38b"],
+["KINGSUN Luggage with Cup Holder and USB Port 18-28 Inch","RM95.00","10k+","6L6duKJ5BI","https://down-tx-my.img.susercontent.com/file/my-11134207-7r98s-ly0i6t6fra0ae6"],
+["New Balance Unisex 530 White","RM519.00","9k+","9fN5sSGymr","https://down-tx-my.img.susercontent.com/file/sg-11134201-23010-6nziip2cpdmv81"],
+["UGREEN Nexode 45W/30W/20W GaN Charger","RM31.26","60k+","9AQpHXhUgC","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mhht9l9bxermd6"],
+["MeeGoo RGB Wireless Bluetooth Soundbar","RM48.99","3k+","9pgW4lntPo","https://down-tx-my.img.susercontent.com/file/my-11134207-820lh-mf97l91hyyh902"],
+["ELGINI E16032 Slim-Fit Jacket S-XXL","RM65.90","6k+","8VB8UJxRAS","https://down-tx-my.img.susercontent.com/file/sg-11134202-7rd6u-lvss9yk4y5f6e4"],
+["Fador 65-125cm Over-The-Sink Dish Rack","RM39.69","20k+","50bGJtKNyr","https://down-tx-my.img.susercontent.com/file/my-11134201-7rasb-mc92bdr453hpc7"],
+["UGREEN 145W Car Charger Retractable Cable","RM74.59","7k+","5qANJQQ57B","https://down-tx-my.img.susercontent.com/file/cn-11134207-7ras8-mb3idl3ugeyh92"],
+["TTRacing Duo V3 / V4 Pro Gaming Chair","RM436.00","80k+","3B9c8Wdfdc","https://down-tx-my.img.susercontent.com/file/my-11134201-7rasm-macxx274dki351"],
+["TP-Link Tapo TC70 / TC72 AI Smart Wireless Camera 360°","RM147.00","8k+","1157YXwMuG","https://down-tx-my.img.susercontent.com/file/my-11134207-820li-mqlzdhzitgqo07"],
+["GOOJODOQ Bluetooth 5.0 Large Screen Portable Projector","RM199.00","20k+","4LLZWfnK2X","https://down-tx-my.img.susercontent.com/file/cn-11134207-7ras8-ma9l93kbf9p33c"],
+["7mm Ultra-Thin Magnetic Wireless Power Bank 20000mAh","RM118.00","1k+","AKcmfhZHQ1","https://down-tx-my.img.susercontent.com/file/my-11134207-820l7-muio5t3p8vsy47"],
+["South Ocean 4K Pocket Action Camera Waterproof","RM119.00","2k+","1LhxxAGcII","https://down-tx-my.img.susercontent.com/file/my-11134207-820lf-mudaxliddo2208"],
+["HUAWEI Band 11 Series Smartwatch","RM136.28","30k+","2gDLXcFb3w","https://down-tx-my.img.susercontent.com/file/my-11134207-820le-mw6oqo5wnf2ja9"],
+["Xiaomi Smart CCTV C300 2K Infrared Night Vision","RM172.50","10k+","80ErtQ3COS","https://down-tx-my.img.susercontent.com/file/my-11134207-820l4-mgemhmtg83kbec"],
+["UGREEN PD130W Car Charger USB Type C","RM76.63","10k+","3VmSX9Pcin","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mft6d4o3o9aidb"],
+["DAGMARA 500Nm Cordless Impact Wrench Kit LED","RM179.55","6k+","3B9c8XZlEg","https://down-tx-my.img.susercontent.com/file/my-11134207-820l7-mscop5wnajggc3"],
+["OOKAS Air Circulation Stand Fan 3 Speed","RM69.90","20k+","6VQ46fUq5T","https://down-tx-my.img.susercontent.com/file/my-11134207-820l9-ms5cogr95q0w47"],
+["TP-Link Tapo C225 / C220 / C210 Smart Wi-Fi Camera","RM141.00","10k+","6L6duMb2gF","https://down-tx-my.img.susercontent.com/file/my-11134207-820li-mqoujyj6fpcf23"],
+["DOSEN Power Bank K7 Fast Charging Digital Display","RM49.05","10k+","7fc1UoeYju","https://down-tx-my.img.susercontent.com/file/my-11134207-820lb-musly0zcuadhbf"],
+["MeeGoo RGB LED Gaming Sound Bar USB and 3.5mm","RM36.99","3k+","2LaV913XOd","https://down-tx-my.img.susercontent.com/file/my-11134207-820lg-mf97kdzwc6j0d4"],
+["Thick Kitchen Cleaning Wipes 80pcs (5 Packs)","RM7.89","60k+","qlhMGHuTg","https://down-tx-my.img.susercontent.com/file/sg-11134201-7rcd9-m6eilk682ah569"],
+["TP-Link Tapo C320WS / C310 2K Outdoor Camera","RM220.00","5k+","4B29KOEhue","https://down-tx-my.img.susercontent.com/file/my-11134207-820ld-mqmqhlhgstfxeb"]
+];
+const C=[
+["Semua",null],
+["Kipas",/fan|kipas/i],
+["Kereta",/car |dashcam|dash cam|dvr|motul|chain lube|jump starter|steering|perodua|car$|car player|perfume|fragrance/i],
+["CCTV",/cctv|camera c|tapo|camera wifi|security cam|xiaomi.*camera|srihome|smart camera/i],
+["Powerbank & charger",/power ?bank|charger|cable|adapter|hub|extension plug|\bgan\b/i],
+["Gadget & audio",/earphone|headphone|microphone|keyboard|mouse|soundbar|sound bar|speaker|watch|band 11|projector|osmo|action camera|smart tag|label printer|smartphone|playstation|pc desktop|screen protector|case for iphone|phone holder/i],
+["Botol & tumbler",/tumbler|bottle/i],
+["Rumah & dapur",/tissue|tisu|wipes|dish|rack|mat|garbage|vacuum cleaner|storage|tool|drill|wrench|spanar|pet |kerusi|chair|koolfever|sambal|jeruk|shaver/i],
+["Fesyen & travel",/jacket|windbreaker|pants|seluar|new balance|backpack|luggage|pop mart|gold/i]
+];
+const catOf=n=>{for(let i=1;i<C.length;i++){if(C[i][1].test(n))return C[i][0]}return "Lain-lain"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const items=P.map(([n,p,s,code,img])=>({n,p,s,code,img,c:catOf(n)}));
+const grid=document.getElementById("grid"),q=document.getElementById("q"),chips=document.getElementById("chips"),cnt=document.getElementById("count"),empty=document.getElementById("empty");
+let cur="Semua";
+try{const k=localStorage.getItem("nww-cat");if(k&&C.some(c=>c[0]===k))cur=k}catch(e){}
+const draw=()=>{
+ const t=q.value.trim().toLowerCase();
+ const list=items.filter(i=>(cur==="Semua"||i.c===cur)&&(!t||i.n.toLowerCase().includes(t)||i.c.toLowerCase().includes(t)));
+ grid.innerHTML=list.map(i=>{const m=i.p.match(/^RM(.*)$/);const price=m?'<small>RM</small>'+esc(m[1]):'<small>Lihat harga</small>';return '<article class="tag"><img class="pic" loading="lazy" alt="" src="'+esc(i.img)+'" onerror="this.remove()"><span class="cat">'+esc(i.c)+'</span><div class="nm">'+esc(i.n)+'</div><div class="row"><span class="pr">'+price+'</span>'+(i.s?'<span class="sold">'+esc(i.s)+' terjual</span>':'')+'</div><a class="buy" href="https://s.shopee.com.my/'+encodeURIComponent(i.code)+'" target="_blank" rel="noopener">Beli di Shopee</a></article>'}).join("");
+ cnt.textContent=list.length+" barang"+(cur!=="Semua"?" dalam "+cur:"");
+ empty.hidden=list.length>0;
+};
+chips.innerHTML=C.map(c=>'<button type="button" data-c="'+esc(c[0])+'" aria-pressed="'+(c[0]===cur)+'">'+esc(c[0])+'</button>').join("");
+chips.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.c;for(const x of chips.children)x.setAttribute("aria-pressed",x===b);try{localStorage.setItem("nww-cat",cur)}catch(e){}draw()});
+q.addEventListener("input",draw);
+draw();
+}
+</script>
+</body>
+</html>
