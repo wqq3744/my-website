@@ -283,11 +283,11 @@ draw();
 <script>
 /* kaunter pelawat ringkas: tiada data peribadi, hanya kiraan */
 (()=>{const A="https://abacus.jasoncameron.dev/",N="nowaswas-kedai";
-const d=new Date(Date.now()+8*36e5).toISOString().slice(0,10).replace(/-/g,"");
+const ds=o=>new Date(Date.now()+8*36e5-o*864e5).toISOString().slice(0,10).replace(/-/g,""),d=ds(0);
 const j=u=>fetch(A+u).then(r=>r.json()).then(x=>x.value||0).catch(()=>null);
 let first=true;try{first=!sessionStorage.getItem("nww-v");sessionStorage.setItem("nww-v","1")}catch(e){}
 const f=first?"hit/":"get/";
-Promise.all([j(f+N+"/visit"),j(f+N+"/v"+d),j("get/"+N+"/klik")]).then(([t,h,k])=>{if(t==null)return;const n=v=>(v||0).toLocaleString("ms-MY");document.getElementById("stat").textContent="👁 "+n(t)+" pelawat · hari ini "+n(h)+" · klik Shopee "+n(k)});
+Promise.all([j(f+N+"/visit"),j(f+N+"/v"+d),j("get/"+N+"/v"+ds(1)),j("get/"+N+"/v"+ds(2)),j("get/"+N+"/klik")]).then(([t,h,y,y2,k])=>{if(t==null)return;const n=v=>(v||0).toLocaleString("ms-MY");document.getElementById("stat").textContent="👁 "+n(t)+" pelawat · hari ini "+n(h)+" · semalam "+n(y)+" · kelmarin "+n(y2)+" · klik Shopee "+n(k)});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a.buy");if(a)try{fetch(A+"hit/"+N+"/klik",{keepalive:true})}catch(_){}},true);
 })();
 </script>
