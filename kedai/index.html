@@ -49,6 +49,12 @@ a.buy{display:flex;align-items:center;justify-content:center;gap:8px;min-height:
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
 @media(prefers-reduced-motion:no-preference){.tag{transition:transform .15s}.tag:hover{transform:rotate(-.6deg) translateY(-2px)}}
 @media(max-width:600px){header{padding:22px 16px 18px}.logo{width:60px;height:60px}.pr{font-size:26px}}
+.promo{background:linear-gradient(90deg,#ff5d73,#ff8a3d);color:#fff;padding:14px max(5vw,16px)}
+.promo .pi{max-width:1240px;margin:auto;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.promo b{font-size:clamp(22px,4vw,30px);font-weight:800;line-height:1.1;display:block}
+.promo span{font-size:15px;font-weight:700}
+.promo button{font:inherit;font-weight:800;font-size:16px;min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--yel);color:#10204a;cursor:pointer}
+.promo button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .new{position:absolute;top:10px;right:10px;z-index:2;background:var(--pink);color:#fff;font-size:12px;font-weight:800;letter-spacing:.03em;padding:4px 9px;border-radius:999px}
 </style>
 </head>
@@ -57,6 +63,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
 <div class="logo" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M9 14h22l-2 20H11z" fill="#ffc928"/><path d="M14 14v-3a6 6 0 0 1 12 0v3" fill="none" stroke="#ffc928" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="21" r="1.8" fill="#10204a"/><circle cx="24" cy="21" r="1.8" fill="#10204a"/><path d="M15 26q5 4 10 0" fill="none" stroke="#10204a" stroke-width="2" stroke-linecap="round"/></svg></div>
 <div><h1>NO Was Was</h1><p class="sub">Barang best pilihan kami di Shopee. Tekan "Beli di Shopee" untuk terus ke produk.</p><a class="back" href="/servis/">&larr; Servis baiki PC &amp; laptop SwapFix</a></div>
 </div></header>
+<section class="promo" id="promo" hidden><div class="pi"><div><b>🔥 SALE 12.12 Shopee</b><span>Deal pilihan kami: barang laku keras &amp; paling berbaloi. Harga sebenar ikut Shopee.</span></div><button type="button" id="godeal">Tengok deal 12.12</button></div></section>
 <div class="bar"><div class="bi">
 <label for="q" style="position:absolute;left:-9999px">Cari barang</label>
 <input id="q" type="search" placeholder="Cari barang: kipas, cctv, powerbank…" autocomplete="off">
@@ -233,6 +240,8 @@ const P=[
 ["TP-Link Tapo C320WS / C310 2K Outdoor Camera","RM220.00","5k+","4B29KOEhue","https://down-tx-my.img.susercontent.com/file/my-11134207-820ld-mqmqhlhgstfxeb"]
 ];
 const NEWDAYS=14;
+const DK="🔥 Deal 12.12",DEALEND=Date.parse("2026-12-14T00:00:00+08:00");
+const DEAL=new Set(["9zzxbNZQuK","2gDMrv3Yhy","4LLaqzyb76","3B9dSrIzKw","2BH6H29T2g","7pvT1S6O3j","4qHrRxKUsG","8po0DKkFaE","AKco04m1bC","9KkGo9oYFk","4LLa5f3TgM","6q2v4HPFRt","3qPJUmRfiC","9pgWdor1N7","LpRKMi68z","9zzvnujjhh"]);
 const C=[
 ["Semua",null],
 ["🆕 Baru",null],
@@ -245,7 +254,8 @@ const C=[
 ["Rumah & dapur",/tissue|tisu|wipes|dish|rack|mat|garbage|vacuum cleaner|storage|tool|drill|wrench|spanar|pet |kerusi|chair|koolfever|sambal|jeruk|shaver|grinder|chopper|downlight|air fryer|cooker/i],
 ["Fesyen & travel",/jacket|windbreaker|pants|seluar|new balance|backpack|luggage|pop mart|gold|sandal|jeans|pickleball|tudung|sling bag|beg /i]
 ];
-const catOf=n=>{for(let i=2;i<C.length;i++){if(C[i][1].test(n))return C[i][0]}return "Lain-lain"};
+const dealOn=Date.now()<DEALEND;if(dealOn)C.splice(1,0,[DK,null]);
+const catOf=n=>{for(let i=1;i<C.length;i++){if(C[i][1]&&C[i][1].test(n))return C[i][0]}return "Lain-lain"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const BL=["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"];
 const now=Date.now();
@@ -254,16 +264,19 @@ const byNew=(a,b)=>(b.t-a.t)||(a.ix-b.ix);
 const grid=document.getElementById("grid"),q=document.getElementById("q"),chips=document.getElementById("chips"),cnt=document.getElementById("count"),empty=document.getElementById("empty");
 let cur="Semua";
 try{const k=localStorage.getItem("nww-cat");if(k&&C.some(c=>c[0]===k))cur=k}catch(e){}
+if(dealOn&&/1212|deal/i.test(location.hash+location.search))cur=DK;
 const draw=()=>{
  const t=q.value.trim().toLowerCase();
- const list=items.filter(i=>(cur==="Semua"||(cur==="🆕 Baru"?i.isNew:i.c===cur))&&(!t||i.n.toLowerCase().includes(t)||i.c.toLowerCase().includes(t))).sort(byNew);
+ const list=items.filter(i=>(cur==="Semua"||(cur==="🆕 Baru"?i.isNew:cur===DK?DEAL.has(i.code):i.c===cur))&&(!t||i.n.toLowerCase().includes(t)||i.c.toLowerCase().includes(t))).sort(byNew);
  grid.innerHTML=list.map(i=>{const m=i.p.match(/^RM(.*)$/);const price=m?'<small>RM</small>'+esc(m[1]):'<small>Lihat harga</small>';return '<article class="tag"><img class="pic" loading="lazy" alt="" src="'+esc(i.img)+'" onerror="this.remove()">'+(i.isNew?'<span class="new">BARU · '+esc(i.dl)+'</span>':'')+'<span class="cat">'+esc(i.c)+'</span><div class="nm">'+esc(i.n)+'</div><div class="row"><span class="pr">'+price+'</span>'+(i.s?'<span class="sold">'+esc(i.s)+' terjual</span>':'')+'</div><a class="buy" href="https://s.shopee.com.my/'+encodeURIComponent(i.code)+'" target="_blank" rel="noopener">Beli di Shopee</a></article>'}).join("");
- cnt.textContent=cur==="🆕 Baru"?list.length+" barang baru (ditambah dalam "+NEWDAYS+" hari)":list.length+" barang"+(cur!=="Semua"?" dalam "+cur:"");
+ cnt.textContent=cur===DK?list.length+" deal pilihan untuk sale 12.12":cur==="🆕 Baru"?list.length+" barang baru (ditambah dalam "+NEWDAYS+" hari)":list.length+" barang"+(cur!=="Semua"?" dalam "+cur:"");
  empty.hidden=list.length>0;
 };
-chips.innerHTML=C.map(c=>'<button type="button" data-c="'+esc(c[0])+'" aria-pressed="'+(c[0]===cur)+'">'+esc(c[0])+(c[0]==="🆕 Baru"?' ('+items.filter(i=>i.isNew).length+')':'')+'</button>').join("");
+chips.innerHTML=C.map(c=>'<button type="button" data-c="'+esc(c[0])+'" aria-pressed="'+(c[0]===cur)+'">'+esc(c[0])+(c[0]==="🆕 Baru"?' ('+items.filter(i=>i.isNew).length+')':c[0]===DK?' ('+items.filter(i=>DEAL.has(i.code)).length+')':'')+'</button>').join("");
 chips.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.c;for(const x of chips.children)x.setAttribute("aria-pressed",x===b);try{localStorage.setItem("nww-cat",cur)}catch(e){}draw()});
 q.addEventListener("input",draw);
+const promo=document.getElementById("promo");
+if(dealOn){promo.hidden=false;document.getElementById("godeal").addEventListener("click",()=>{const b=[...chips.children].find(x=>x.dataset.c===DK);if(b)b.click();promo.nextElementSibling.scrollIntoView({behavior:"smooth"})})}
 draw();
 }
 </script>
