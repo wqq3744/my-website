@@ -55,6 +55,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
 .promo button{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:0 20px;border-radius:4px;border:0;background:var(--or);color:#fff;cursor:pointer}
 .promo button:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
 .new{position:absolute;top:0;left:0;z-index:2;background:var(--or);color:#fff;font-size:11px;font-weight:800;letter-spacing:.03em;padding:3px 8px;border-radius:0 0 4px 0}
+.stat{margin-top:14px;font-size:11px;opacity:.45;letter-spacing:.02em;min-height:1em}
 </style>
 </head>
 <body>
@@ -73,7 +74,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
 <div class="grid" id="grid"></div>
 <p class="empty" id="empty" hidden>Tak jumpa barang tu. Cuba perkataan lain.</p>
 </main>
-<footer>Harga dan jumlah terjual mungkin berubah. Harga sebenar ikut Shopee.</footer>
+<footer>Harga dan jumlah terjual mungkin berubah. Harga sebenar ikut Shopee.<div class="stat" id="stat" aria-label="Statistik pelawat"></div></footer>
 <script>
 {
 const P=[
@@ -278,6 +279,17 @@ const promo=document.getElementById("promo");
 if(dealOn){promo.hidden=false;document.getElementById("godeal").addEventListener("click",()=>{const b=[...chips.children].find(x=>x.dataset.c===DK);if(b)b.click();promo.nextElementSibling.scrollIntoView({behavior:"smooth"})})}
 draw();
 }
+</script>
+<script>
+/* kaunter pelawat ringkas: tiada data peribadi, hanya kiraan */
+(()=>{const A="https://abacus.jasoncameron.dev/",N="nowaswas-kedai";
+const d=new Date(Date.now()+8*36e5).toISOString().slice(0,10).replace(/-/g,"");
+const j=u=>fetch(A+u).then(r=>r.json()).then(x=>x.value||0).catch(()=>null);
+let first=true;try{first=!sessionStorage.getItem("nww-v");sessionStorage.setItem("nww-v","1")}catch(e){}
+const f=first?"hit/":"get/";
+Promise.all([j(f+N+"/visit"),j(f+N+"/v"+d),j("get/"+N+"/klik")]).then(([t,h,k])=>{if(t==null)return;const n=v=>(v||0).toLocaleString("ms-MY");document.getElementById("stat").textContent="👁 "+n(t)+" pelawat · hari ini "+n(h)+" · klik Shopee "+n(k)});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a.buy");if(a)try{fetch(A+"hit/"+N+"/klik",{keepalive:true})}catch(_){}},true);
+})();
 </script>
 </body>
 </html>
