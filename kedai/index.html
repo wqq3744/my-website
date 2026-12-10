@@ -71,6 +71,16 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
 <script>
 {
 const P=[
+["GOOJODOQ 20000mAh Power Bank Fast Charging","RM26.10","5k+","9zzxbNZQuK","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mqd2p53amsjv2a","2026-12-10"],
+["TudungSiComel Tudung Sekolah Budak Perempuan Scuba Lycra","RM19.80","10k+","2gDMrv3Yhy","https://down-tx-my.img.susercontent.com/file/my-11134207-820lc-mszb490t8phm6e","2026-12-10"],
+["Sun Visor Car Phone Holder Multi-Function","RM7.50","10k+","4LLaqzyb76","https://down-tx-my.img.susercontent.com/file/my-11134207-7r991-m05qg79gf32cdb","2026-12-10"],
+["Adhesive Arch Phone Holder 360° Rotatable","RM9.34","4k+","3B9dSrIzKw","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mtxo9lf6xse9da","2026-12-10"],
+["Zone990 B122 Men Sling Bag Crossbody","RM10.50","10k+","2BH6H29T2g","https://down-tx-my.img.susercontent.com/file/3c5e6768918591c3d47028afb076ebb7","2026-12-10"],
+["Aldawaar Beg Galas Unisex Sekolah & Travel","RM9.99","10k+","7pvT1S6O3j","https://down-tx-my.img.susercontent.com/file/90a16e831939568b6467659ba9a7e18e","2026-12-10"],
+["[SIRIM] LED Downlight Round/Square 6W-24W","RM5.28","10k+","4qHrRxKUsG","https://down-tx-my.img.susercontent.com/file/my-11134207-820lg-mv1l3n0jtcll07","2026-12-10"],
+["DESSINI ITALY Electric Cooker Steamboat Hot Pot","RM59.90","2k+","8po0DKkFaE","https://down-tx-my.img.susercontent.com/file/sg-11134201-822yv-mogkyh74ahogcc","2026-12-10"],
+["Swiss Thomas Oven Air Fryer 4.5L 800W","RM71.50","1k+","AKco04m1bC","https://down-tx-my.img.susercontent.com/file/sg-11134201-8258m-mvfqpudt8wldc8","2026-12-10"],
+["GOOJODOQ 4000mAh Mini Power Bank","RM17.00","2k+","9KkGo9oYFk","https://down-tx-my.img.susercontent.com/file/my-11134207-7rask-m9l3frxb6e3p0f","2026-12-10"],
 ["8-in-1 USB-C Hub Adapter HDMI USB 3.0 LAN Card Reader","RM4.99","20k+","4LLa5f3TgM","https://down-tx-my.img.susercontent.com/file/my-11134207-820lf-mojfo05c1sss53","2026-12-09"],
 ["Vention USB Type C to HDMI 2.0 Cable (1M/2M)","RM34.83","10k+","6q2v4HPFRt","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mji24wzly9z60e","2026-12-09"],
 ["Vention Cat7 Flat Ethernet LAN Cable RJ45 10Gbps","RM6.99","10k+","9KkG2sXKVQ","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mhswgdsboe0y09","2026-12-09"],
@@ -232,8 +242,8 @@ const C=[
 ["Powerbank & charger",/power ?bank|charger|cable|adapter|hub|extension plug|\bgan\b/i],
 ["Gadget & audio",/earphone|headphone|microphone|keyboard|mouse|soundbar|sound bar|speaker|watch|band 11|projector|osmo|action camera|smart tag|label printer|smartphone|router|playstation|pc desktop|screen protector|case for iphone|phone holder/i],
 ["Botol & tumbler",/tumbler|bottle/i],
-["Rumah & dapur",/tissue|tisu|wipes|dish|rack|mat|garbage|vacuum cleaner|storage|tool|drill|wrench|spanar|pet |kerusi|chair|koolfever|sambal|jeruk|shaver|grinder|chopper/i],
-["Fesyen & travel",/jacket|windbreaker|pants|seluar|new balance|backpack|luggage|pop mart|gold|sandal|jeans|pickleball/i]
+["Rumah & dapur",/tissue|tisu|wipes|dish|rack|mat|garbage|vacuum cleaner|storage|tool|drill|wrench|spanar|pet |kerusi|chair|koolfever|sambal|jeruk|shaver|grinder|chopper|downlight|air fryer|cooker/i],
+["Fesyen & travel",/jacket|windbreaker|pants|seluar|new balance|backpack|luggage|pop mart|gold|sandal|jeans|pickleball|tudung|sling bag|beg /i]
 ];
 const catOf=n=>{for(let i=2;i<C.length;i++){if(C[i][1].test(n))return C[i][0]}return "Lain-lain"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
