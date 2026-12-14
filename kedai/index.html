@@ -78,6 +78,21 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
 <script>
 {
 const P=[
+["Engine Degreaser Pencuci Enjin Kereta","RM13.90","5k+","AUwKR1MEeS","https://down-tx-my.img.susercontent.com/file/my-11134207-820lc-mqlg4xtgbp4wba","2026-12-14"],
+["Jeruk Mangga Papa Laris 2.0","RM12.90","100k+","9fNDRV2SHs","https://down-tx-my.img.susercontent.com/file/my-11134207-820li-mji92zse0uf9a7","2026-12-14"],
+["Seluar Cargo Lelaki 6 Poket Slim Fit","RM17.47","50k+","5Auo5FFKgk","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasd-m1kyou0rmofbc6","2026-12-14"],
+["Sunnah Pocket Speaker Islamik 30 Juzuk Al-Quran","RM119.00","1k+","5fr4gMycds","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasm-mato1l33hsq2d3","2026-12-14"],
+["COB Keychain Light Lampu Suluh Mini Rechargeable","RM6.19","100k+","20xmJUUW1r","https://down-tx-my.img.susercontent.com/file/sg-11134201-822y2-mi3yg290e77ma6","2026-12-14"],
+["MODOFO Botol Air 530ml Boleh Ukir Nama","RM33.50","30k+","3qPQUoxbOh","https://down-tx-my.img.susercontent.com/file/my-11134207-820li-mpd6gn5wsgsu19","2026-12-14"],
+["Botol Air Sedutan Budak Sekolah 600ml","RM10.50","5k+","5fr4gF79DL","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mrtwtbj4y8lkf8","2026-12-14"],
+["Pencil Case EVA 3D Kalis Air Budak Sekolah","RM6.38","5k+","5qAUsYjyN8","https://down-tx-my.img.susercontent.com/file/sg-11134201-8259f-mvodgaz5f6kobb","2026-12-14"],
+["Set Beg Sekolah 3pcs Budak Perempuan","RM46.98","2k+","A003qE2U28","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mu4cm63bvchyad","2026-12-14"],
+["AMAZEKIDS Beg Sekolah Budak Lelaki","RM23.90","4k+","A003qEhjMv","https://down-tx-my.img.susercontent.com/file/my-11134207-820li-mup9c9vs464k61","2026-12-14"],
+["MODOFO Lunch Box Bekas Makanan Sekolah Stainless 304","RM9.99","1k+","7fc93zxReF","https://down-tx-my.img.susercontent.com/file/my-11134207-820l7-mwih736ib3ez19","2026-12-14"],
+["Langsir Blackout 99% Velcro Tanpa Tebuk","RM11.06","2k+","6q324TqaaD","https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-mt9fizkjkft1c2","2026-12-14"],
+["Dumbbell Neoprene 1-3kg Senaman Rumah","RM10.39","3k+","5qAUsbru8j","https://down-tx-my.img.susercontent.com/file/my-11134207-820l4-ms3kl6ak7m6c07","2026-12-14"],
+["Lampu Suluh LED Torch 100000 Lumens","RM20.50","60k+","A003qJQvlX","https://down-tx-my.img.susercontent.com/file/my-11134207-7r98u-lpjqdjfdulox55","2026-12-14"],
+["TBF Kalendar Magnet Peti Sejuk 2027","RM5.99","6k+","7pvZGLDX5Y","https://down-tx-my.img.susercontent.com/file/sg-11134201-8258s-muvjbr2il24l62","2026-12-14"],
 ["Vention USB A/C Network Adapter 2.5G Ethernet", "RM57.99", "1k+", "80EyhKR00w", "https://down-tx-my.img.susercontent.com/file/cn-11134207-820l4-meseloh9knb747", "2026-12-13"],
 ["Huawei B310/B315 MOD Modem Router 4G Unlimited", "RM129.90", "10k+", "7VIi6TIh4I", "https://down-tx-my.img.susercontent.com/file/my-11134207-820lh-mpj1fxnl60b0d2", "2026-12-13"],
 ["C300 MOD Modem Router Hotspot Unlimited Data", "RM100.00", "30k+", "4Vf6Wy0Hrx", "https://down-tx-my.img.susercontent.com/file/my-11134207-820lc-mpgnf0rlt6o13a", "2026-12-13"],
@@ -328,13 +343,14 @@ const DEAL=new Set(["9zzxbNZQuK", "2gDMrv3Yhy", "4LLaqzyb76", "3B9dSrIzKw", "2BH
 const C=[
 ["Semua",null],
 ["🆕 Baru",null],
+["🎒 Sekolah",/sekolah|school|pencil case|pensel|lunch box|bekas makanan|tadika|pra sekolah|alat tulis|stationery/i],
 ["Kipas",/fan|kipas/i],
 ["Kereta",/car |dashcam|dash cam|dvr|motul|chain lube|jump starter|steering|perodua|car$|car player|perfume|fragrance|engine oil|kereta/i],
 ["CCTV",/cctv|camera c|tapo|camera wifi|security cam|xiaomi.*camera|srihome|smart camera/i],
 ["Powerbank & charger",/power ?bank|charger|cable|adapter|hub|extension plug|\bgan\b/i],
 ["Gadget & audio",/earphone|headphone|microphone|keyboard|mouse|soundbar|sound bar|speaker|watch|band 11|projector|osmo|action camera|smart tag|label printer|smartphone|router|modem|mesh wifi|mifi|playstation|speed cube|pc desktop|screen protector|case for iphone|phone holder/i],
 ["Botol & tumbler",/tumbler|bottle/i],
-["Rumah & dapur",/tissue|tisu|wipes|dish|rack|mat|garbage|vacuum cleaner|storage|tool|drill|wrench|spanar|pet |kerusi|chair|koolfever|sambal|jeruk|shaver|grinder|chopper|downlight|air fryer|cooker|kotak|\btable|treadmill|walking pad|lifter|diaper|bean bag|cat scratch|cutlery|utensil|sudu|frying|grill pan|coklat|kucing|cat food/i],
+["Rumah & dapur",/torch|lampu suluh|keychain light|langsir|dumbbell|kalendar|degreaser|tissue|tisu|wipes|dish|rack|mat|garbage|vacuum cleaner|storage|tool|drill|wrench|spanar|pet |kerusi|chair|koolfever|sambal|jeruk|shaver|grinder|chopper|downlight|air fryer|cooker|kotak|\btable|treadmill|walking pad|lifter|diaper|bean bag|cat scratch|cutlery|utensil|sudu|frying|grill pan|coklat|kucing|cat food/i],
 ["Fesyen & travel",/jacket|windbreaker|pants|seluar|new balance|backpack|luggage|pop mart|gold|sandal|jeans|pickleball|tudung|sling bag|beg |wallet|shoes|kasut|sneaker|fishing|baju|backpack|t-shirt|inner|shoe cover|sarung lengan|arm sleeve|tracksuit|telekung/i]
 ];
 const dealOn=Date.now()<DEALEND;if(dealOn)C.splice(1,0,[DK,null]);
