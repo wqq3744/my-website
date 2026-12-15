@@ -48,6 +48,15 @@ a.buy:hover{background:#d73211}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
 @media(prefers-reduced-motion:no-preference){.tag{transition:transform .12s,box-shadow .12s,border-color .12s}.tag:hover{transform:translateY(-2px);border-color:var(--or);box-shadow:0 4px 12px #0000001f}}
 @media(max-width:600px){header{padding:18px 14px 14px}.logo{width:56px;height:56px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pr{font-size:18px}}
+.vc{max-width:1200px;margin:auto;padding:14px max(4vw,14px) 4px}
+.vc h2{margin:0 0 8px;font-size:19px;font-weight:800}
+.vc h2 small{font-size:13px;font-weight:600;color:var(--mute);margin-left:6px}
+.vr{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.vk{flex:0 0 220px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px dashed var(--or);border-left:6px solid var(--or);border-radius:6px;padding:10px 12px;color:var(--ink);text-decoration:none}
+.vk b{color:var(--or);font-size:16px;line-height:1.2}
+.vk span{font-size:13px;color:var(--mute)}
+.vk em{font-style:normal;font-size:12px;font-weight:700;color:var(--price)}
+.vk:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
 .promo{background:var(--soft);color:var(--ink);padding:12px max(4vw,14px);border-bottom:1px solid var(--line)}
 .promo .pi{max-width:1200px;margin:auto;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .promo b{font-size:clamp(20px,4vw,28px);font-weight:800;line-height:1.1;display:block;color:var(--price)}
@@ -64,6 +73,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
 <div><h1>NO Was Was</h1><p class="sub">Barang best pilihan kami di Shopee. Tekan "Beli di Shopee" untuk terus ke produk.</p><a class="back" href="/servis/">&larr; Servis baiki PC &amp; laptop SwapFix</a></div>
 </div></header>
 <section class="promo" id="promo" hidden><div class="pi"><div><b>🔥 SALE 12.12 Shopee</b><span>Deal pilihan kami: barang laku keras &amp; paling berbaloi. Harga sebenar ikut Shopee.</span></div><button type="button" id="godeal">Tengok deal 12.12</button></div></section>
+<section class="vc" id="baucar" aria-labelledby="vch"><h2 id="vch">🎟️ Baucar hari ini<small>tuntut di Shopee sebelum checkout</small></h2><div class="vr" id="vr"></div></section>
 <div class="bar"><div class="bi">
 <label for="q" style="position:absolute;left:-9999px">Cari barang</label>
 <input id="q" type="search" placeholder="Cari barang: kipas, cctv, powerbank…" autocomplete="off">
@@ -416,6 +426,20 @@ const f=first?"hit/":"get/";
 Promise.all([j(f+N+"/visit"),j(f+N+"/v"+d),j("get/"+N+"/v"+ds(1)),j("get/"+N+"/v"+ds(2)),j("get/"+N+"/klik"),j("get/"+N+"/k"+d),j("get/"+N+"/k"+ds(1)),j("get/"+N+"/k"+ds(2))]).then(([t,h,y,y2,k,kh,ky,ky2])=>{if(t==null)return;const n=v=>(v||0).toLocaleString("ms-MY");document.getElementById("stat").innerHTML="👁 Pelawat: hari ini "+n(h)+" · semalam "+n(y)+" · kelmarin "+n(y2)+" · jumlah "+n(t)+"<br>🛒 Klik Shopee: hari ini "+n(kh)+" · semalam "+n(ky)+" · kelmarin "+n(ky2)+" · jumlah "+n(k)});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a.buy");if(a)try{fetch(A+"hit/"+N+"/klik",{keepalive:true});fetch(A+"hit/"+N+"/k"+ds(0),{keepalive:true})}catch(_){}},true);
 })();
+/* BAUCAR: kempen awam Shopee sahaja. end = tarikh tamat (MYT); kad tamat disembunyi auto */
+const V=[
+{t:"Baucar DEC15 hingga 40% off",d:"Baucar Mid-Month Madness: diskaun kedai, Shopee & penghantaran.",u:"https://s.shopee.com.my/qlrP8AjEW",end:"2026-12-15T23:59:59+08:00"},
+{t:"Free Shipping",d:"Baucar penghantaran percuma & diskaun pos dari Shopee.",u:"https://s.shopee.com.my/gSRCpBMZV"},
+{t:"Shopee Lagi Murah",d:"Deal harga rendah setiap hari, ada baucar tambahan.",u:"https://s.shopee.com.my/1BOhnk9SYc"},
+{t:"Knockout Deals RM15",d:"Barang pilihan bawah RM15.",u:"https://s.shopee.com.my/115HbRA5tb"},
+{t:"Shopee Coins harian",d:"Kutip coins percuma setiap hari, guna untuk tolak harga.",u:"https://s.shopee.com.my/BWAbuDGaS"}
+];
+(()=>{const now=Date.now(),vr=document.getElementById("vr");const L=V.filter(v=>!v.end||Date.parse(v.end)>now);
+if(!L.length){document.getElementById("baucar").hidden=true;return}
+for(const v of L){const a=document.createElement("a");a.className="vk";a.href=v.u;a.target="_blank";a.rel="nofollow sponsored noopener";
+const b=document.createElement("b");b.textContent=v.t;const sp=document.createElement("span");sp.textContent=v.d;const e=document.createElement("em");
+e.textContent=v.end?"Tamat "+new Date(v.end).toLocaleString("ms-MY",{timeZone:"Asia/Kuala_Lumpur",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"Ada setiap hari";
+a.append(b,sp,e);vr.append(a)}})();
 </script>
 </body>
 </html>
