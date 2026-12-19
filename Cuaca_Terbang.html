@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Cuaca Terbang</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Halaman cuaca masa nyata untuk peminat pesawat RC. Menggunakan lokasi GPS telefon untuk menunjukkan angin, tiupan, hujan, ribut petir, jarak penglihatan dan keputusan sesuai atau tidak untuk terbang.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<style>
+:root{
+  --sky:#e8f1f3; --paper:#f7fafb; --ink:#12303b; --muted:#5b7580; --line:#c9dadf;
+  --good:#2f7d4f; --good-bg:#dcefe3; --warn:#b97a0a; --warn-bg:#fbeccb; --bad:#b83a2b; --bad-bg:#f7d9d4;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{color-scheme:light}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:.01em}
+h1{font-size:26px;margin:0}
+h2{font-size:20px;margin:26px 0 10px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.place{color:var(--muted);font-size:15px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2a7fd4;outline-offset:2px}
+.row{display:flex;gap:8px;margin-top:14px}
+select,input{flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+label{font-size:14px;color:var(--muted)}
+.verdict{margin-top:16px;border-radius:14px;padding:16px 18px;border:2px solid}
+.verdict.good{background:var(--good-bg);border-color:var(--good);color:#164a2c}
+.verdict.warn{background:var(--warn-bg);border-color:var(--warn);color:#6b4503}
+.verdict.bad{background:var(--bad-bg);border-color:var(--bad);color:#6e1d13}
+.verdict .num{font-size:38px;line-height:1.05}
+.verdict p{margin:4px 0 0}
+.wind{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.wind .num{font-size:44px;line-height:1}
+.wind small{color:var(--muted);display:block}
+.wind .item+.item{margin-top:10px}
+.list{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.list .r{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.list .r:first-child{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%}
+.l0{background:var(--good)}.l1{background:var(--warn)}.l2{background:var(--bad)}
+.r b{font-weight:600}.r span.n{display:block;color:var(--muted);font-size:14px}
+.r .v{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;white-space:nowrap}
+.hours{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.h{flex:0 0 74px;border-radius:10px;padding:8px 6px;text-align:center;border:1px solid var(--line);background:var(--paper)}
+.h.l0{background:var(--good-bg);border-color:var(--good)}.h.l1{background:var(--warn-bg);border-color:var(--warn)}.h.l2{background:var(--bad-bg);border-color:var(--bad)}
+.h .t{font-weight:600}.h .num{font-size:22px;line-height:1.1}.h small{display:block;color:var(--muted);font-size:12px}
+.map{margin-top:16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
+.tabs button{background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:6px 12px;white-space:nowrap}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#localmap{height:340px;border:1px solid var(--line);border-radius:14px;background:#dfe9ec}
+.windarrow{background:none;border:0}
+.mapnote{font-size:13px;color:var(--muted);margin:8px 0 0}
+.mapnote a{color:var(--ink)}
+.map iframe{display:block;width:100%;height:340px;border:1px solid var(--line);border-radius:14px;background:#dfe9ec}
+.msg{padding:28px 16px;text-align:center;color:var(--muted)}
+.err{color:var(--bad)}
+.foot{margin-top:24px;font-size:13px;color:var(--muted)}
+@media (max-width:420px){.wind{grid-template-columns:1fr;justify-items:center;text-align:center}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Cuaca Terbang RC</h1>
+      <div class="place" id="place">Mencari lokasi…</div>
+    </div>
+    <button id="refresh" type="button">Muat semula</button>
+  </div>
+
+  <div class="row">
+    <div style="flex:1">
+      <label for="cls">Jenis pesawat</label>
+      <select id="cls">
+        <option value="trainer">Trainer / foam ringan (&lt;1 kg)</option>
+        <option value="sport" selected>Sport / aerobatik sederhana</option>
+        <option value="large">Pesawat besar / gas / warbird</option>
+        <option value="glider">Glider / peluncur</option>
+        <option value="heli">Helikopter RC</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <input id="q" type="search" placeholder="Atau cari tempat (cth. Raub)" aria-label="Cari tempat">
+    <button id="go" type="button">Cari</button>
+  </div>
+
+  <div id="out"><div class="msg">Menunggu kebenaran lokasi…</div></div>
+
+  <p class="foot">Data: Open-Meteo dan peta Windy. Ramalan model, bukan bacaan di padang. Sahkan dengan anemometer dan pandangan mata anda sebelum terbang.</p>
+</main>
+
+<script>
+const CLASSES = {
+  trainer:{ok:15,warn:20}, sport:{ok:20,warn:30}, large:{ok:25,warn:35}, glider:{ok:20,warn:30}, heli:{ok:15,warn:25}
+};
+const WMO = {0:'Cerah',1:'Kebanyakan cerah',2:'Separa berawan',3:'Mendung',45:'Kabus',48:'Kabus beku',51:'Gerimis ringan',53:'Gerimis',55:'Gerimis lebat',61:'Hujan ringan',63:'Hujan',65:'Hujan lebat',80:'Hujan seketika ringan',81:'Hujan seketika',82:'Hujan seketika lebat',95:'Ribut petir',96:'Ribut petir & hujan batu',99:'Ribut petir & hujan batu'};
+const DIRS = ['Utara','Timur Laut','Timur','Tenggara','Selatan','Barat Daya','Barat','Barat Laut'];
+const LABEL = ['Sesuai terbang','Berhati-hati','Jangan terbang'];
+const CSS = ['good','warn','bad'];
+const $ = id => document.getElementById(id);
+const dirName = d => DIRS[Math.round(d/45)%8];
+const lvl = (v,ok,warn) => v<=ok?0:(v<=warn?1:2);
+const state = {lat:null,lon:null,data:null,name:'',ov:'wind',view:'local',lm:null};
+const OVERLAYS = [['wind','Angin'],['gust','Tiupan'],['rain','Hujan'],['clouds','Awan'],['temp','Suhu']];
+function mapSrc(){
+  const {lat,lon,ov} = state, la = lat.toFixed(4), lo = lon.toFixed(4);
+  return 'https://embed.windy.com/embed2.html?lat='+la+'&lon='+lo+'&detailLat='+la+'&detailLon='+lo
+    +'&zoom=15&level=surface&overlay='+ov+'&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1';
+}
+function setView(v){
+  state.view = v;
+  $('localmap').hidden = v!=='local'; $('windywrap').hidden = v!=='windy';
+  document.querySelectorAll('.tabs button[data-v]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===v));
+  if(v==='local' && state.lm){ state.lm.invalidateSize(); state.lm.fitBounds(state.circle.getBounds()); }
+  noteFor();
+}
+function noteFor(){
+  const la = state.lat.toFixed(4), lo = state.lon.toFixed(4);
+  $('mapnote').innerHTML = state.view==='local'
+    ? 'Bulatan = radius 1 km dari lokasi anda. Anak panah menunjukkan arah angin bertiup.'
+    : 'Peta Windy tidak boleh dizum lebih dekat daripada kira-kira beberapa km. <a href="https://www.windy.com/?wind,'+la+','+lo+',15" target="_blank" rel="noopener">Buka Windy penuh (zum 1 km)</a>';
+}
+function initLocal(){
+  if(state.lm){ state.lm.remove(); state.lm=null; }
+  const el = $('localmap');
+  if(typeof L==='undefined'){ el.innerHTML='<div class="msg err">Peta tidak dapat dimuat. Semak sambungan internet.</div>'; noteFor(); return; }
+  const {lat,lon} = state, c = state.data.current, cls = $('cls').value;
+  const m = L.map(el,{zoomSnap:0.25});
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'});
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+  sat.addTo(m);
+  L.control.layers({'Satelit':sat,'Jalan':osm},null,{collapsed:true}).addTo(m);
+  state.circle = L.circle([lat,lon],{radius:1000,color:'#fff',weight:2,fillColor:'#2a7fd4',fillOpacity:.08,dashArray:'6 6'}).addTo(m);
+  L.circleMarker([lat,lon],{radius:6,color:'#fff',weight:2,fillColor:'#2a7fd4',fillOpacity:1}).addTo(m);
+  const col = ['#2f7d4f','#b97a0a','#b83a2b'][lvl(c.wind_speed_10m,CLASSES[cls].ok,CLASSES[cls].warn)];
+  const rot = (Math.round(c.wind_direction_10m)+180)%360;
+  const icon = L.divIcon({className:'windarrow',iconSize:[60,60],iconAnchor:[30,30],
+    html:'<div style="width:60px;height:60px;transform:rotate('+rot+'deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))"><svg viewBox="0 0 60 60" width="60" height="60"><line x1="30" y1="52" x2="30" y2="14" stroke="'+col+'" stroke-width="6" stroke-linecap="round"/><path d="M30 2 L44 22 L16 22 Z" fill="'+col+'" stroke="#fff" stroke-width="2"/></svg></div>'});
+  L.marker([lat,lon],{icon:icon,interactive:false,keyboard:false}).addTo(m);
+  m.fitBounds(state.circle.getBounds());
+  state.lm = m;
+  noteFor();
+}
+function setOv(o){
+  state.ov = o;
+  const f = $('windy'); if(f) f.src = mapSrc();
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.o===o));
+}
+
+function assess(x, cls){
+  const c = CLASSES[cls];
+  const spread = x.gust - x.wind;
+  const items = [
+    {k:'Angin purata', v:Math.round(x.wind)+' km/j', l:lvl(x.wind,c.ok,c.warn), n:'Had pesawat ini: selesa '+c.ok+', berhati-hati '+c.warn+' km/j'},
+    {k:'Tiupan (gust)', v:Math.round(x.gust)+' km/j', l:lvl(x.gust,c.ok,c.warn), n:'Tiupan kuat menyukarkan pendaratan'},
+    {k:'Beza angin & tiupan', v:Math.round(spread)+' km/j', l:spread>15?2:spread>10?1:0, n:'Lebih 10 km/j bermakna angin tidak stabil'},
+    {k:'Hujan', v:(x.rain>0?x.rain+' mm':x.prob+'%'), l:(x.rain>0||x.prob>=60)?2:x.prob>=30?1:0, n:x.rain>0?'Sedang hujan':'Kebarangkalian hujan jam ini'},
+    {k:'Ribut petir', v:x.code>=95?'Ada':(x.cape>2000?'Berpotensi':'Tiada'), l:x.code>=95?2:x.cape>2000?1:0, n:'Hentikan serta-merta jika ada guruh atau kilat'},
+    {k:'Jarak penglihatan', v:(x.vis/1000).toFixed(1)+' km', l:x.vis<2000?2:x.vis<5000?1:0, n:'Pesawat mesti nampak jelas sepanjang masa'},
+    {k:'Suhu', v:Math.round(x.temp)+'°C', l:x.temp>40?2:(x.temp>35||x.temp<10)?1:0, n:'Panas melampau menjejaskan bateri dan motor'},
+    {k:'Cahaya siang', v:x.light.v, l:x.light.l, n:x.light.n}
+  ];
+  if(x.hum!==undefined) items.splice(7,0,{k:'Kelembapan', v:Math.round(x.hum)+'%', l:x.hum>90?1:0, n:'Lembap tinggi boleh menjejaskan elektronik'});
+  return items;
+}
+
+function lightAt(t, sr, ss){
+  const m = 3600000;
+  if(t<sr || t>ss) return {v:'Gelap', l:2, n:'Di luar waktu siang, jangan terbang'};
+  if(t-sr<m || ss-t<m) return {v:'Matahari rendah', l:1, n:'Silau: pesawat mudah hilang dari pandangan'};
+  return {v:'Siang', l:0, n:'Matahari tinggi, penglihatan baik'};
+}
+
+const worst = items => Math.max(...items.map(i=>i.l));
+
+async function load(){
+  const {lat,lon} = state;
+  const u = 'https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon
+    +'&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m'
+    +'&hourly=wind_speed_10m,wind_gusts_10m,precipitation_probability,visibility,weather_code,cape,temperature_2m'
+    +'&daily=sunrise,sunset&wind_speed_unit=kmh&timezone=auto&forecast_days=2';
+  $('out').innerHTML = '<div class="msg">Memuat data cuaca…</div>';
+  let data;
+  try{
+    const r = await fetch(u);
+    if(!r.ok) throw new Error('Pelayan cuaca membalas HTTP '+r.status);
+    data = await r.json();
+    if(!data || !data.current || !data.hourly || !data.daily) throw new Error('Data cuaca tidak lengkap');
+  }catch(e){
+    $('out').innerHTML = '<div class="msg err">Gagal mendapatkan data cuaca.<br><small>'+String(e.message||e)+'</small><br><br>Semak sambungan internet, matikan penyekat iklan atau VPN, kemudian <button type="button" onclick="load()">cuba lagi</button></div>';
+    return;
+  }
+  state.data = data;
+  try{ render(); }
+  catch(e){
+    console.error(e);
+    $('out').innerHTML = '<div class="msg err">Data diterima tetapi gagal dipaparkan.<br><small>'+String(e.message||e)+'</small><br><br><button type="button" onclick="load()">Cuba lagi</button></div>';
+  }
+}
+
+function render(){
+  const d = state.data, c = d.current, h = d.hourly, cls = $('cls').value;
+  const sr = new Date(d.daily.sunrise[0]), ss = new Date(d.daily.sunset[0]);
+  const now = new Date(c.time);
+  let i = h.time.findIndex(t => t.slice(0,13)===c.time.slice(0,13)); if(i<0) i=0;
+  const cur = {wind:c.wind_speed_10m, gust:c.wind_gusts_10m, rain:c.precipitation, prob:h.precipitation_probability[i]||0,
+    code:c.weather_code, cape:h.cape[i]||0, vis:h.visibility[i]??24000, temp:c.temperature_2m, hum:c.relative_humidity_2m,
+    light:lightAt(now,sr,ss)};
+  const items = assess(cur, cls), lv = worst(items);
+  const bad = items.filter(x=>x.l===lv && lv>0).map(x=>x.k.toLowerCase());
+  const sub = lv===0 ? 'Semua bacaan dalam had untuk jenis pesawat ini.' :
+    (lv===1?'Perlu berhati-hati: ':'Tidak selamat: ')+bad.join(', ')+'.';
+
+  const from = Math.round(c.wind_direction_10m);
+  const arrow = (from+180)%360;
+  const dial = `<svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Angin dari ${dirName(from)}">
+    <circle cx="100" cy="100" r="86" fill="#fff" stroke="#c9dadf" stroke-width="2"/>
+    <circle cx="100" cy="100" r="58" fill="none" stroke="#e1ecef" stroke-width="1"/>
+    ${[0,90,180,270].map(a=>`<line x1="100" y1="${14}" x2="100" y2="${a%180===0?26:26}" stroke="#12303b" stroke-width="2" transform="rotate(${a} 100 100)"/>`).join('')}
+    ${[['U',100,12],['T',192,104],['S',100,196],['B',8,104]].map(t=>`<text x="${t[1]}" y="${t[2]}" text-anchor="middle" font-size="13" font-weight="600" fill="#5b7580" font-family="Barlow,sans-serif">${t[0]}</text>`).join('')}
+    <g transform="rotate(${arrow} 100 100)">
+      <line x1="100" y1="150" x2="100" y2="52" stroke="${['#2f7d4f','#b97a0a','#b83a2b'][lvl(c.wind_speed_10m,CLASSES[cls].ok,CLASSES[cls].warn)]}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M100 36 L116 62 L84 62 Z" fill="${['#2f7d4f','#b97a0a','#b83a2b'][lvl(c.wind_speed_10m,CLASSES[cls].ok,CLASSES[cls].warn)]}"/>
+    </g>
+    <circle cx="100" cy="100" r="5" fill="#12303b"/>
+  </svg>`;
+
+  // hourly strip
+  let strip = '';
+  for(let k=i; k<Math.min(i+12,h.time.length); k++){
+    const t = new Date(h.time[k]);
+    const sr2 = new Date(d.daily.sunrise[Math.min(1, t.getDate()!==sr.getDate()?1:0)]);
+    const ss2 = new Date(d.daily.sunset[Math.min(1, t.getDate()!==ss.getDate()?1:0)]);
+    const x = {wind:h.wind_speed_10m[k], gust:h.wind_gusts_10m[k], rain:0, prob:h.precipitation_probability[k]||0,
+      code:h.weather_code[k], cape:h.cape[k]||0, vis:h.visibility[k]??24000, temp:h.temperature_2m[k], light:lightAt(t,sr2,ss2)};
+    const l = worst(assess(x,cls));
+    strip += `<div class="h l${l}"><div class="t">${h.time[k].slice(11,16)}</div><div class="num">${Math.round(x.wind)}<small>tiup ${Math.round(x.gust)}</small></div><small>${x.prob}% hujan</small></div>`;
+  }
+
+  $('out').innerHTML = `
+    <div class="verdict ${CSS[lv]}">
+      <div class="num">${LABEL[lv]}</div>
+      <p>${sub}</p>
+    </div>
+    <div class="wind">
+      ${dial}
+      <div>
+        <div class="item"><div class="num">${Math.round(c.wind_speed_10m)} km/j</div><small>Angin dari ${dirName(from)} (${from}°)</small></div>
+        <div class="item"><div class="num">${Math.round(c.wind_gusts_10m)} km/j</div><small>Tiupan maksimum</small></div>
+        <div class="item"><small>Lepas landas dan mendarat mengadap ${dirName(from)}.</small></div>
+      </div>
+    </div>
+    <div class="map">
+      <h2 style="margin-top:26px">Peta</h2>
+      <div class="tabs">
+        <button type="button" data-v="local" aria-pressed="${state.view==='local'}" onclick="setView('local')">Satelit 1 km</button>
+        <button type="button" data-v="windy" aria-pressed="${state.view==='windy'}" onclick="setView('windy')">Windy</button>
+      </div>
+      <div id="localmap" ${state.view==='local'?'':'hidden'}></div>
+      <div id="windywrap" ${state.view==='windy'?'':'hidden'}>
+        <div class="tabs">${OVERLAYS.map(o=>`<button type="button" data-o="${o[0]}" aria-pressed="${o[0]===state.ov}" onclick="setOv('${o[0]}')">${o[1]}</button>`).join('')}</div>
+        <iframe id="windy" title="Peta angin Windy" src="${mapSrc()}" loading="lazy" allowfullscreen></iframe>
+      </div>
+      <p class="mapnote" id="mapnote"></p>
+    </div>
+    <h2>Keadaan sekarang</h2>
+    <div class="list">
+      <div class="r"><span class="dot" style="background:var(--line)"></span><div><b>Cuaca</b><span class="n">Awan ${c.cloud_cover}%</span></div><span class="v">${WMO[c.weather_code]||'Tidak diketahui'}</span></div>
+      ${items.map(x=>`<div class="r"><span class="dot l${x.l}"></span><div><b>${x.k}</b><span class="n">${x.n}</span></div><span class="v">${x.v}</span></div>`).join('')}
+    </div>
+    <h2>12 jam akan datang</h2>
+    <div class="hours">${strip}</div>
+    <p class="foot">Angin purata (km/j) dan tiupan bagi setiap jam. Hijau sesuai, kuning berhati-hati, merah jangan terbang. Matahari terbit ${d.daily.sunrise[0].slice(11,16)}, terbenam ${d.daily.sunset[0].slice(11,16)}. Dikemas kini ${c.time.slice(11,16)}.</p>`;
+  try{ initLocal(); }catch(err){ console.error(err); const lm=$('localmap'); if(lm) lm.innerHTML='<div class="msg err">Peta tidak dapat dipaparkan: '+String(err.message||err)+'. Gunakan tab Windy.</div>'; noteFor(); }
+}
+
+async function nameFor(lat,lon){
+  try{
+    const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=ms');
+    const j = await r.json();
+    return [j.locality||j.city, j.principalSubdivision].filter(Boolean).join(', ');
+  }catch(e){return ''}
+}
+
+async function setPlace(lat,lon,name,acc){
+  state.lat=lat; state.lon=lon;
+  const sfx = acc ? ' · GPS ±'+Math.round(acc)+' m' : '';
+  $('place').textContent = (name || (lat.toFixed(4)+', '+lon.toFixed(4))) + sfx;
+  if(!name) nameFor(lat,lon).then(n=>{ if(n) $('place').textContent = n + sfx });
+  load();
+}
+
+function fail(e){
+  $('place').textContent = 'Lokasi tidak tersedia';
+  const local = location.protocol !== 'https:';
+  const why = (e && e.code===1)
+    ? 'Kebenaran lokasi ditolak. Buka tetapan tapak pada pelayar dan benarkan Lokasi, kemudian tekan Muat semula.'
+    : local
+      ? 'Pelayar menyekat GPS kerana halaman tidak dibuka melalui https://. Hoskan fail ini (lihat panduan) dan buka pautan https di telefon.'
+      : 'GPS belum dapat dikunci. Hidupkan GPS telefon (mod ketepatan tinggi) dan cuba di kawasan terbuka.';
+  $('out').innerHTML = '<div class="msg err">'+why+'<br><br><button type="button" onclick="locate()">Cuba GPS lagi</button> <button type="button" onclick="ipLocate()">Lokasi anggaran (IP)</button><br><br><span style="color:var(--muted)">Atau taip nama tempat di kotak carian di atas.</span></div>';
+}
+
+function locate(){
+  $('place').textContent = 'Mengunci GPS…';
+  $('out').innerHTML = '<div class="msg">Mengunci satelit GPS. Biarkan beberapa saat di kawasan terbuka…</div>';
+  if(!navigator.geolocation){ fail(null); return; }
+  let best=null, last=null, done=false, id, tm;
+  const finish = () => {
+    if(done) return; done=true;
+    navigator.geolocation.clearWatch(id); clearTimeout(tm);
+    best ? setPlace(best.coords.latitude, best.coords.longitude, '', best.coords.accuracy) : fail(last);
+  };
+  id = navigator.geolocation.watchPosition(
+    p => {
+      if(!best || p.coords.accuracy < best.coords.accuracy) best = p;
+      $('place').textContent = 'Mengunci GPS… ±' + Math.round(best.coords.accuracy) + ' m';
+      if(p.coords.accuracy <= 25) finish();
+    },
+    e => { last = e; if(e.code===1) finish(); },
+    {enableHighAccuracy:true, timeout:20000, maximumAge:0}
+  );
+  tm = setTimeout(finish, 15000);
+}
+
+async function ipLocate(){
+  $('out').innerHTML = '<div class="msg">Mencari lokasi anggaran…</div>';
+  try{
+    const r = await fetch('https://ipwho.is/');
+    const j = await r.json();
+    if(!j.success) throw new Error('ip');
+    setPlace(j.latitude, j.longitude, [j.city,j.region].filter(Boolean).join(', ')+' (anggaran)');
+  }catch(e){
+    $('out').innerHTML = '<div class="msg err">Lokasi anggaran gagal. Sila taip nama tempat di kotak carian.</div>';
+  }
+}
+
+async function search(){
+  const q = $('q').value.trim(); if(!q) return;
+  try{
+    const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ms&name='+encodeURIComponent(q));
+    const j = await r.json();
+    if(!j.results) { $('out').innerHTML='<div class="msg err">Tempat tidak ditemui. Cuba nama lain.</div>'; return; }
+    const p = j.results[0];
+    setPlace(p.latitude, p.longitude, [p.name,p.admin1].filter(Boolean).join(', '));
+  }catch(e){ $('out').innerHTML='<div class="msg err">Carian gagal. Semak sambungan internet.</div>'; }
+}
+
+$('refresh').addEventListener('click', ()=> state.lat===null ? locate() : load());
+$('cls').addEventListener('change', ()=> state.data && render());
+$('go').addEventListener('click', search);
+$('q').addEventListener('keydown', e=>{ if(e.key==='Enter') search(); });
+locate();
+</script>
+</body>
+</html>
