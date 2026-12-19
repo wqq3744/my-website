@@ -7,8 +7,6 @@
 <meta name="claude:search" content="Halaman cuaca masa nyata untuk peminat pesawat RC. Menggunakan lokasi GPS telefon untuk menunjukkan angin, tiupan, hujan, ribut petir, jarak penglihatan dan keputusan sesuai atau tidak untuk terbang.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <style>
 :root{
   --sky:#e8f1f3; --paper:#f7fafb; --ink:#12303b; --muted:#5b7580; --line:#c9dadf;
@@ -55,8 +53,10 @@ label{font-size:14px;color:var(--muted)}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
 .tabs button{background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:6px 12px;white-space:nowrap}
 .tabs button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-#localmap{height:340px;border:1px solid var(--line);border-radius:14px;background:#dfe9ec}
-.windarrow{background:none;border:0}
+.seg{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;background:transparent;color:var(--ink);padding:8px 10px;border-radius:7px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+[hidden]{display:none!important}
 .mapnote{font-size:13px;color:var(--muted);margin:8px 0 0}
 .mapnote a{color:var(--ink)}
 .map iframe{display:block;width:100%;height:340px;border:1px solid var(--line);border-radius:14px;background:#dfe9ec}
@@ -89,11 +89,20 @@ label{font-size:14px;color:var(--muted)}
     </div>
   </div>
   <div class="row">
-    <input id="q" type="search" placeholder="Atau cari tempat (cth. Raub)" aria-label="Cari tempat">
+    <div style="flex:1">
+      <label id="modelbl">Lokasi</label>
+      <div class="seg" role="group" aria-labelledby="modelbl">
+        <button type="button" data-m="gps" aria-pressed="true">GPS telefon</button>
+        <button type="button" data-m="search" aria-pressed="false">Cari tempat</button>
+      </div>
+    </div>
+  </div>
+  <div class="row" id="searchrow" hidden>
+    <input id="q" type="search" placeholder="Nama tempat (cth. Raub, Padang Merbok)" aria-label="Cari tempat">
     <button id="go" type="button">Cari</button>
   </div>
 
-  <div id="out"><div class="msg">Menunggu kebenaran lokasi…</div></div>
+  <div id="out"><div class="msg">Memulakan…</div></div>
 
   <p class="foot">Data: Open-Meteo, peta Windy dan zon larangan daripada OpenStreetMap. Ramalan model, bukan bacaan di padang. Senarai zon larangan mungkin tidak lengkap: patuhi peraturan CAAM dan papan tanda tempatan, dan sahkan dengan anemometer serta pandangan mata anda sebelum terbang.</p>
 </main>
@@ -109,7 +118,7 @@ const CSS = ['good','warn','bad'];
 const $ = id => document.getElementById(id);
 const dirName = d => DIRS[Math.round(d/45)%8];
 const lvl = (v,ok,warn) => v<=ok?0:(v<=warn?1:2);
-const state = {lat:null,lon:null,data:null,name:'',ov:'wind',view:'local',lm:null};
+const state = {lat:null,lon:null,data:null,name:'',ov:'wind',mode:'gps'};
 const OVERLAYS = [['wind','Angin'],['gust','Tiupan'],['rain','Hujan'],['clouds','Awan'],['temp','Suhu']];
 
 // ---- Zon larangan udara (lapangan terbang, helipad, tentera, penjara) ----
@@ -142,20 +151,26 @@ async function fetchZones(lat,lon){
     +'nwr["landuse"="military"]'+A(ZR.military.warn)
     +'nwr["amenity"="prison"]'+A(ZR.prison.warn)
     +');out tags bb;';
+  // Cuba semua pelayan serentak; ambil jawapan pertama yang sah. Ulang sekali jika semua gagal.
   let lastErr;
   for(let round=0; round<2; round++){
-  if(round) await new Promise(r=>setTimeout(r,3000));
-  for(const url of OVERPASS){
-    const ctl = new AbortController(), tm = setTimeout(()=>ctl.abort(), 30000);
+    if(round) await new Promise(r=>setTimeout(r,2000));
+    const ctls = OVERPASS.map(()=>new AbortController());
+    const tm = setTimeout(()=>ctls.forEach(c=>c.abort()), 25000);
     try{
-      const r = await fetch(url,{method:'POST',body:'data='+encodeURIComponent(q),
-        headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      const j = await r.json();
-      return parseZones(j.elements||[], lat, lon);
-    }catch(e){ lastErr = e.name==='AbortError' ? new Error('tamat masa') : e; }
-    finally{ clearTimeout(tm); }
-  }
+      const els = await Promise.any(OVERPASS.map(async (url,i)=>{
+        const r = await fetch(url,{method:'POST',body:'data='+encodeURIComponent(q),
+          headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctls[i].signal});
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        const j = await r.json();
+        if(!Array.isArray(j.elements)) throw new Error('jawapan tidak sah');
+        return j.elements;
+      }));
+      return parseZones(els, lat, lon);
+    }catch(e){
+      const errs = (e && e.errors) || [e];
+      lastErr = errs.every(x=>x && x.name==='AbortError') ? new Error('tamat masa') : (errs.find(x=>x && x.name!=='AbortError') || e);
+    }finally{ clearTimeout(tm); ctls.forEach(c=>c.abort()); }
   }
   throw lastErr;
 }
@@ -194,40 +209,6 @@ function mapSrc(){
   const {lat,lon,ov} = state, la = lat.toFixed(4), lo = lon.toFixed(4);
   return 'https://embed.windy.com/embed2.html?lat='+la+'&lon='+lo+'&detailLat='+la+'&detailLon='+lo
     +'&zoom=15&level=surface&overlay='+ov+'&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1';
-}
-function setView(v){
-  state.view = v;
-  $('localmap').hidden = v!=='local'; $('windywrap').hidden = v!=='windy';
-  document.querySelectorAll('.tabs button[data-v]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===v));
-  if(v==='local' && state.lm){ state.lm.invalidateSize(); state.lm.fitBounds(state.circle.getBounds()); }
-  noteFor();
-}
-function noteFor(){
-  const la = state.lat.toFixed(4), lo = state.lon.toFixed(4);
-  $('mapnote').innerHTML = state.view==='local'
-    ? 'Bulatan = radius 1 km dari lokasi anda. Anak panah menunjukkan arah angin bertiup.'
-    : 'Peta Windy tidak boleh dizum lebih dekat daripada kira-kira beberapa km. <a href="https://www.windy.com/?wind,'+la+','+lo+',15" target="_blank" rel="noopener">Buka Windy penuh (zum 1 km)</a>';
-}
-function initLocal(){
-  if(state.lm){ state.lm.remove(); state.lm=null; }
-  const el = $('localmap');
-  if(typeof L==='undefined'){ el.innerHTML='<div class="msg err">Peta tidak dapat dimuat. Semak sambungan internet.</div>'; noteFor(); return; }
-  const {lat,lon} = state, c = state.data.current, cls = $('cls').value;
-  const m = L.map(el,{zoomSnap:0.25});
-  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'});
-  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
-  sat.addTo(m);
-  L.control.layers({'Satelit':sat,'Jalan':osm},null,{collapsed:true}).addTo(m);
-  state.circle = L.circle([lat,lon],{radius:1000,color:'#fff',weight:2,fillColor:'#2a7fd4',fillOpacity:.08,dashArray:'6 6'}).addTo(m);
-  L.circleMarker([lat,lon],{radius:6,color:'#fff',weight:2,fillColor:'#2a7fd4',fillOpacity:1}).addTo(m);
-  const col = ['#2f7d4f','#b97a0a','#b83a2b'][lvl(c.wind_speed_10m,CLASSES[cls].ok,CLASSES[cls].warn)];
-  const rot = (Math.round(c.wind_direction_10m)+180)%360;
-  const icon = L.divIcon({className:'windarrow',iconSize:[60,60],iconAnchor:[30,30],
-    html:'<div style="width:60px;height:60px;transform:rotate('+rot+'deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))"><svg viewBox="0 0 60 60" width="60" height="60"><line x1="30" y1="52" x2="30" y2="14" stroke="'+col+'" stroke-width="6" stroke-linecap="round"/><path d="M30 2 L44 22 L16 22 Z" fill="'+col+'" stroke="#fff" stroke-width="2"/></svg></div>'});
-  L.marker([lat,lon],{icon:icon,interactive:false,keyboard:false}).addTo(m);
-  m.fitBounds(state.circle.getBounds());
-  state.lm = m;
-  noteFor();
 }
 function setOv(o){
   state.ov = o;
@@ -362,16 +343,9 @@ function render(){
     </div>
     <div class="map">
       <h2 style="margin-top:26px">Peta</h2>
-      <div class="tabs">
-        <button type="button" data-v="local" aria-pressed="${state.view==='local'}" onclick="setView('local')">Satelit 1 km</button>
-        <button type="button" data-v="windy" aria-pressed="${state.view==='windy'}" onclick="setView('windy')">Windy</button>
-      </div>
-      <div id="localmap" ${state.view==='local'?'':'hidden'}></div>
-      <div id="windywrap" ${state.view==='windy'?'':'hidden'}>
-        <div class="tabs">${OVERLAYS.map(o=>`<button type="button" data-o="${o[0]}" aria-pressed="${o[0]===state.ov}" onclick="setOv('${o[0]}')">${o[1]}</button>`).join('')}</div>
-        <iframe id="windy" title="Peta angin Windy" src="${mapSrc()}" loading="lazy" allowfullscreen></iframe>
-      </div>
-      <p class="mapnote" id="mapnote"></p>
+      <div class="tabs">${OVERLAYS.map(o=>`<button type="button" data-o="${o[0]}" aria-pressed="${o[0]===state.ov}" onclick="setOv('${o[0]}')">${o[1]}</button>`).join('')}</div>
+      <iframe id="windy" title="Peta angin Windy" src="${mapSrc()}" loading="lazy" allowfullscreen></iframe>
+      <p class="mapnote"><a href="https://www.windy.com/?wind,${state.lat.toFixed(4)},${state.lon.toFixed(4)},12" target="_blank" rel="noopener">Buka Windy penuh</a></p>
     </div>
     <h2>Keadaan sekarang</h2>
     <div class="list">
@@ -383,7 +357,6 @@ function render(){
     <h2>12 jam akan datang</h2>
     <div class="hours">${strip}</div>
     <p class="foot">Angin purata (km/j) dan tiupan bagi setiap jam. Hijau sesuai, kuning berhati-hati, merah jangan terbang. Matahari terbit ${d.daily.sunrise[0].slice(11,16)}, terbenam ${d.daily.sunset[0].slice(11,16)}. Dikemas kini ${c.time.slice(11,16)}.</p>`;
-  try{ initLocal(); }catch(err){ console.error(err); const lm=$('localmap'); if(lm) lm.innerHTML='<div class="msg err">Peta tidak dapat dipaparkan: '+String(err.message||err)+'. Gunakan tab Windy.</div>'; noteFor(); }
 }
 
 async function nameFor(lat,lon){
@@ -410,10 +383,12 @@ function fail(e){
     : local
       ? 'Pelayar menyekat GPS kerana halaman tidak dibuka melalui https://. Hoskan fail ini (lihat panduan) dan buka pautan https di telefon.'
       : 'GPS belum dapat dikunci. Hidupkan GPS telefon (mod ketepatan tinggi) dan cuba di kawasan terbuka.';
-  $('out').innerHTML = '<div class="msg err">'+why+'<br><br><button type="button" onclick="locate()">Cuba GPS lagi</button> <button type="button" onclick="ipLocate()">Lokasi anggaran (IP)</button><br><br><span style="color:var(--muted)">Atau taip nama tempat di kotak carian di atas.</span></div>';
+  $('out').innerHTML = '<div class="msg err">'+why+'<br><br><button type="button" onclick="locate()">Cuba GPS lagi</button> <button type="button" onclick="setMode(\'search\')">Cari tempat</button></div>';
 }
 
+let gpsRun = 0;
 function locate(){
+  const run = ++gpsRun;
   $('place').textContent = 'Mengunci GPS…';
   $('out').innerHTML = '<div class="msg">Mengunci satelit GPS. Biarkan beberapa saat di kawasan terbuka…</div>';
   if(!navigator.geolocation){ fail(null); return; }
@@ -421,11 +396,13 @@ function locate(){
   const finish = () => {
     if(done) return; done=true;
     navigator.geolocation.clearWatch(id); clearTimeout(tm);
+    if(run!==gpsRun || state.mode!=='gps') return; // pengguna telah tukar ke carian
     best ? setPlace(best.coords.latitude, best.coords.longitude, '', best.coords.accuracy) : fail(last);
   };
   id = navigator.geolocation.watchPosition(
     p => {
       if(!best || p.coords.accuracy < best.coords.accuracy) best = p;
+      if(run!==gpsRun || state.mode!=='gps'){ finish(); return; }
       $('place').textContent = 'Mengunci GPS… ±' + Math.round(best.coords.accuracy) + ' m';
       if(p.coords.accuracy <= 25) finish();
     },
@@ -472,11 +449,33 @@ async function search(){
   }catch(e){ $('out').innerHTML='<div class="msg err">Carian gagal. Semak sambungan internet.</div>'; }
 }
 
-$('refresh').addEventListener('click', ()=> state.lat===null ? locate() : load());
+function setMode(m){
+  state.mode = m;
+  try{ localStorage.setItem('ct_mode', m); }catch(e){}
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.m===m));
+  $('searchrow').hidden = m!=='search';
+  if(m==='gps'){ locate(); return; }
+  gpsRun++; // hentikan GPS yang sedang berjalan
+  const last = (()=>{ try{ return localStorage.getItem('ct_q')||''; }catch(e){ return ''; } })();
+  if(last && !$('q').value) $('q').value = last;
+  $('place').textContent = 'Mod carian';
+  $('out').innerHTML = '<div class="msg">Taip nama tempat terbang anda dan tekan <b>Cari</b>.</div>';
+  $('q').focus();
+}
+function doSearch(){
+  try{ localStorage.setItem('ct_q', $('q').value.trim()); }catch(e){}
+  search();
+}
+
+$('refresh').addEventListener('click', ()=> state.mode==='gps' ? locate() : (state.lat===null ? doSearch() : load()));
 $('cls').addEventListener('change', ()=> state.data && render());
-$('go').addEventListener('click', search);
-$('q').addEventListener('keydown', e=>{ if(e.key==='Enter') search(); });
-locate();
+$('go').addEventListener('click', doSearch);
+$('q').addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(); });
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click', ()=>setMode(b.dataset.m)));
+let startMode = 'gps';
+try{ startMode = localStorage.getItem('ct_mode')==='search' ? 'search' : 'gps'; }catch(e){}
+setMode(startMode);
+if(startMode==='search' && $('q').value) doSearch();
 </script>
 </body>
 </html>
