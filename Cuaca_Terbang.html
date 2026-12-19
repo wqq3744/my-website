@@ -311,7 +311,11 @@ function render(){
   const bad = items.filter(x=>x.l===lv && lv>0).map(x=>x.k.toLowerCase());
   const zf = state.zones && state.zones.status==='ok' && state.zones.list[0];
   const banned = zl===2 && zf;
-  const sub = banned
+  const zloading = !state.zones || state.zones.status==='loading';
+  const sub = zloading
+    ? 'Masih menyemak lapangan terbang dan kawasan larangan berhampiran… Jangan terbang sehingga semakan selesai.'
+      + (lv===2 ? ' Cuaca juga tidak selamat: '+bad.filter(b=>b!=='zon larangan udara').join(', ')+'.' : '')
+    : banned
     ? 'Anda '+(zf.dist<1?'berada di dalam kawasan ':'hanya '+fmtD(zf.dist)+' dari ')+zoneDesc(zf)+'. Menerbangkan pesawat RC di sini membahayakan pesawat berpenumpang dan boleh melanggar peraturan CAAM. Cari padang lain sekurang-kurangnya '+fmtD(zf.rule.block)+' dari kawasan ini, walaupun cuaca baik.'
     : lv===0 ? 'Semua bacaan dalam had untuk jenis pesawat ini.' :
     (lv===1?'Perlu berhati-hati: ':'Tidak selamat: ')+bad.join(', ')+'.';
@@ -345,7 +349,7 @@ function render(){
 
   $('out').innerHTML = `
     <div class="verdict ${CSS[lv]}">
-      <div class="num">${banned?'Zon larangan: jangan terbang':LABEL[lv]}</div>
+      <div class="num">${banned?'Zon larangan: jangan terbang':zloading?'Menyemak zon larangan…':LABEL[lv]}</div>
       <p>${sub}</p>
     </div>
     <div class="wind">
@@ -445,6 +449,20 @@ async function ipLocate(){
 
 async function search(){
   const q = $('q').value.trim(); if(!q) return;
+  $('out').innerHTML = '<div class="msg">Mencari "'+q.replace(/[<>&"]/g,'')+'"…</div>';
+  // 1) Photon (OpenStreetMap): kenal lapangan terbang, terminal & nama tempat Malaysia
+  try{
+    const r = await fetch('https://photon.komoot.io/api/?limit=10&lat=4&lon=102&q='+encodeURIComponent(q));
+    const j = await r.json();
+    const rank = f => { const p=f.properties||{}; return (p.country==='Malaysia'?0:10) + (p.osm_key==='aeroway'?0:p.osm_key==='place'?1:2); };
+    const fs = (j.features||[]).map((f,i)=>({f,i})).sort((a,b)=>rank(a.f)-rank(b.f)||a.i-b.i);
+    if(fs.length){
+      const p = fs[0].f.properties, c = fs[0].f.geometry.coordinates;
+      setPlace(c[1], c[0], [p.name, p.city||p.county, p.state].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(', '));
+      return;
+    }
+  }catch(e){ /* cuba sumber kedua */ }
+  // 2) Sandaran: Open-Meteo
   try{
     const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ms&name='+encodeURIComponent(q));
     const j = await r.json();
