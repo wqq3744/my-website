@@ -95,7 +95,7 @@ label{font-size:14px;color:var(--muted)}
 
   <div id="out"><div class="msg">Menunggu kebenaran lokasi…</div></div>
 
-  <p class="foot">Data: Open-Meteo dan peta Windy. Ramalan model, bukan bacaan di padang. Sahkan dengan anemometer dan pandangan mata anda sebelum terbang.</p>
+  <p class="foot">Data: Open-Meteo, peta Windy dan zon larangan daripada OpenStreetMap. Ramalan model, bukan bacaan di padang. Senarai zon larangan mungkin tidak lengkap: patuhi peraturan CAAM dan papan tanda tempatan, dan sahkan dengan anemometer serta pandangan mata anda sebelum terbang.</p>
 </main>
 
 <script>
@@ -111,6 +111,85 @@ const dirName = d => DIRS[Math.round(d/45)%8];
 const lvl = (v,ok,warn) => v<=ok?0:(v<=warn?1:2);
 const state = {lat:null,lon:null,data:null,name:'',ov:'wind',view:'local',lm:null};
 const OVERLAYS = [['wind','Angin'],['gust','Tiupan'],['rain','Hujan'],['clouds','Awan'],['temp','Suhu']];
+
+// ---- Zon larangan udara (lapangan terbang, helipad, tentera, penjara) ----
+// block = dilarang terbang dalam jarak ini dari sempadan kawasan; warn = berhati-hati.
+const ZR = {
+  major:   {block:5000, warn:8000, label:'Lapangan terbang'},
+  aero:    {block:3000, warn:5000, label:'Lapangan terbang kecil'},
+  airstrip:{block:2000, warn:4000, label:'Landasan udara'},
+  heliport:{block:1500, warn:3000, label:'Heliport'},
+  helipad: {block:300,  warn:800,  label:'Helipad'},
+  military:{block:500,  warn:1500, label:'Kawasan tentera'},
+  prison:  {block:500,  warn:1000, label:'Penjara'}
+};
+const OVERPASS = ['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+function distM(a,b,c,d){ const r=Math.PI/180, x=(d-b)*r*Math.cos((a+c)/2*r), y=(c-a)*r; return Math.sqrt(x*x+y*y)*6371000; }
+const fmtD = m => m<1 ? 'di dalam kawasan' : m<1000 ? Math.round(m)+' m' : (m/1000).toFixed(1)+' km';
+function zoneType(t){
+  if(t.aeroway==='aerodrome') return (t.iata||t.icao) ? 'major' : 'aero';
+  if(t.aeroway==='airstrip'||t.aeroway==='heliport'||t.aeroway==='helipad') return t.aeroway;
+  if(t.amenity==='prison') return 'prison';
+  if(t.landuse==='military'||t.military) return 'military';
+  return null;
+}
+async function fetchZones(lat,lon){
+  const A = r => '(around:'+r+','+lat+','+lon+');';
+  const q = '[out:json][timeout:25];('
+    +'nwr["aeroway"~"^(aerodrome|airstrip|heliport)$"]'+A(ZR.major.warn)
+    +'nwr["aeroway"="helipad"]'+A(ZR.helipad.warn)
+    +'nwr["landuse"="military"]'+A(ZR.military.warn)
+    +'nwr["amenity"="prison"]'+A(ZR.prison.warn)
+    +');out tags bb;';
+  let lastErr;
+  for(let round=0; round<2; round++){
+  if(round) await new Promise(r=>setTimeout(r,3000));
+  for(const url of OVERPASS){
+    const ctl = new AbortController(), tm = setTimeout(()=>ctl.abort(), 30000);
+    try{
+      const r = await fetch(url,{method:'POST',body:'data='+encodeURIComponent(q),
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const j = await r.json();
+      return parseZones(j.elements||[], lat, lon);
+    }catch(e){ lastErr = e.name==='AbortError' ? new Error('tamat masa') : e; }
+    finally{ clearTimeout(tm); }
+  }
+  }
+  throw lastErr;
+}
+function parseZones(els,lat,lon){
+  const all = [];
+  for(const e of els){
+    const t = e.tags||{}, type = zoneType(t); if(!type) continue;
+    let s,w,n,ea;
+    if(e.bounds){ s=e.bounds.minlat; w=e.bounds.minlon; n=e.bounds.maxlat; ea=e.bounds.maxlon; }
+    else if(e.lat!=null){ s=n=e.lat; w=ea=e.lon; } else continue;
+    // jarak ke sempadan kawasan (0 jika berada di dalamnya)
+    const dist = distM(lat, lon, Math.min(Math.max(lat,s),n), Math.min(Math.max(lon,w),ea));
+    const rule = ZR[type], l = dist<=rule.block ? 2 : dist<=rule.warn ? 1 : 0;
+    if(!l) continue;
+    all.push({type, rule, l, dist, name:t['name:ms']||t.name||t['name:en']||rule.label, code:t.icao||t.iata||'',
+      center:[(s+n)/2,(w+ea)/2], r:rule.block + distM(s,w,n,ea)/2});
+  }
+  all.sort((a,b)=> b.l-a.l || a.dist-b.dist);
+  const seen = new Set();
+  return all.filter(z=>{ const k=z.type+'|'+z.name; if(seen.has(k)) return false; seen.add(k); return true; });
+}
+function zoneDesc(f){
+  const n = f.name, lb = f.rule.label;
+  const t = n.toLowerCase().includes(lb.toLowerCase().split(' ')[0]) ? n : lb+' '+n;
+  return t + (f.code && !n.includes(f.code) ? ' ('+f.code+')' : '');
+}
+function zoneItem(){
+  const z = state.zones, k = 'Zon larangan udara';
+  if(!z || z.status==='loading') return {k, v:'Menyemak…', l:1, n:'Sedang menyemak lapangan terbang dan kawasan larangan berhampiran'};
+  if(z.status==='error') return {k, v:'Tidak pasti', l:1, n:'Semakan gagal ('+z.err+'). Pastikan sendiri anda jauh dari lapangan terbang dan kawasan tentera.'};
+  if(!z.list.length) return {k, v:'Tiada', l:0, n:'Tiada lapangan terbang atau kawasan larangan dikesan berhampiran'};
+  const f = z.list[0];
+  return {k, v:f.l===2?'DILARANG':'Berhampiran', l:f.l, n:zoneDesc(f)+' · '+fmtD(f.dist)+' (zon larangan '+fmtD(f.rule.block)+')'};
+}
 function mapSrc(){
   const {lat,lon,ov} = state, la = lat.toFixed(4), lo = lon.toFixed(4);
   return 'https://embed.windy.com/embed2.html?lat='+la+'&lon='+lo+'&detailLat='+la+'&detailLon='+lo
@@ -188,6 +267,14 @@ async function load(){
     +'&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m'
     +'&hourly=wind_speed_10m,wind_gusts_10m,precipitation_probability,visibility,weather_code,cape,temperature_2m'
     +'&daily=sunrise,sunset&wind_speed_unit=kmh&timezone=auto&forecast_days=2';
+  const key = lat+','+lon;
+  if(!state.zones || state.zones.key!==key || state.zones.status==='error'){
+    state.zones = {key, status:'loading'};
+    fetchZones(lat,lon)
+      .then(list => { if(state.zones.key===key) state.zones = {key, status:'ok', list}; })
+      .catch(e => { if(state.zones.key===key) state.zones = {key, status:'error', err:String(e.message||e)}; })
+      .then(() => { if(state.zones.key===key && state.dataKey===key) safeRender(); });
+  }
   $('out').innerHTML = '<div class="msg">Memuat data cuaca…</div>';
   let data;
   try{
@@ -199,7 +286,11 @@ async function load(){
     $('out').innerHTML = '<div class="msg err">Gagal mendapatkan data cuaca.<br><small>'+String(e.message||e)+'</small><br><br>Semak sambungan internet, matikan penyekat iklan atau VPN, kemudian <button type="button" onclick="load()">cuba lagi</button></div>';
     return;
   }
-  state.data = data;
+  if(key !== state.lat+','+state.lon) return; // lokasi telah bertukar
+  state.data = data; state.dataKey = key;
+  safeRender();
+}
+function safeRender(){
   try{ render(); }
   catch(e){
     console.error(e);
@@ -215,10 +306,16 @@ function render(){
   const cur = {wind:c.wind_speed_10m, gust:c.wind_gusts_10m, rain:c.precipitation, prob:h.precipitation_probability[i]||0,
     code:c.weather_code, cape:h.cape[i]||0, vis:h.visibility[i]??24000, temp:c.temperature_2m, hum:c.relative_humidity_2m,
     light:lightAt(now,sr,ss)};
-  const items = assess(cur, cls), lv = worst(items);
+  const zi = zoneItem(), zl = zi.l;
+  const items = [zi, ...assess(cur, cls)], lv = worst(items);
   const bad = items.filter(x=>x.l===lv && lv>0).map(x=>x.k.toLowerCase());
-  const sub = lv===0 ? 'Semua bacaan dalam had untuk jenis pesawat ini.' :
+  const zf = state.zones && state.zones.status==='ok' && state.zones.list[0];
+  const banned = zl===2 && zf;
+  const sub = banned
+    ? 'Anda '+(zf.dist<1?'berada di dalam kawasan ':'hanya '+fmtD(zf.dist)+' dari ')+zoneDesc(zf)+'. Menerbangkan pesawat RC di sini membahayakan pesawat berpenumpang dan boleh melanggar peraturan CAAM. Cari padang lain sekurang-kurangnya '+fmtD(zf.rule.block)+' dari kawasan ini, walaupun cuaca baik.'
+    : lv===0 ? 'Semua bacaan dalam had untuk jenis pesawat ini.' :
     (lv===1?'Perlu berhati-hati: ':'Tidak selamat: ')+bad.join(', ')+'.';
+  const zlist = (state.zones && state.zones.status==='ok') ? state.zones.list : [];
 
   const from = Math.round(c.wind_direction_10m);
   const arrow = (from+180)%360;
@@ -242,13 +339,13 @@ function render(){
     const ss2 = new Date(d.daily.sunset[Math.min(1, t.getDate()!==ss.getDate()?1:0)]);
     const x = {wind:h.wind_speed_10m[k], gust:h.wind_gusts_10m[k], rain:0, prob:h.precipitation_probability[k]||0,
       code:h.weather_code[k], cape:h.cape[k]||0, vis:h.visibility[k]??24000, temp:h.temperature_2m[k], light:lightAt(t,sr2,ss2)};
-    const l = worst(assess(x,cls));
+    const l = Math.max(zl, worst(assess(x,cls)));
     strip += `<div class="h l${l}"><div class="t">${h.time[k].slice(11,16)}</div><div class="num">${Math.round(x.wind)}<small>tiup ${Math.round(x.gust)}</small></div><small>${x.prob}% hujan</small></div>`;
   }
 
   $('out').innerHTML = `
     <div class="verdict ${CSS[lv]}">
-      <div class="num">${LABEL[lv]}</div>
+      <div class="num">${banned?'Zon larangan: jangan terbang':LABEL[lv]}</div>
       <p>${sub}</p>
     </div>
     <div class="wind">
@@ -277,6 +374,8 @@ function render(){
       <div class="r"><span class="dot" style="background:var(--line)"></span><div><b>Cuaca</b><span class="n">Awan ${c.cloud_cover}%</span></div><span class="v">${WMO[c.weather_code]||'Tidak diketahui'}</span></div>
       ${items.map(x=>`<div class="r"><span class="dot l${x.l}"></span><div><b>${x.k}</b><span class="n">${x.n}</span></div><span class="v">${x.v}</span></div>`).join('')}
     </div>
+    ${zlist.length ? `<h2>Zon larangan berhampiran</h2>
+    <div class="list">${zlist.map(f=>`<div class="r"><span class="dot l${f.l}"></span><div><b>${zoneDesc(f)}</b><span class="n">${f.l===2?'Dilarang terbang':'Berhati-hati'} · zon ${fmtD(f.rule.block)}</span></div><span class="v">${fmtD(f.dist)}</span></div>`).join('')}</div>` : ''}
     <h2>12 jam akan datang</h2>
     <div class="hours">${strip}</div>
     <p class="foot">Angin purata (km/j) dan tiupan bagi setiap jam. Hijau sesuai, kuning berhati-hati, merah jangan terbang. Matahari terbit ${d.daily.sunrise[0].slice(11,16)}, terbenam ${d.daily.sunset[0].slice(11,16)}. Dikemas kini ${c.time.slice(11,16)}.</p>`;
