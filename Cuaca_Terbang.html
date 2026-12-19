@@ -24,6 +24,7 @@ h2{font-size:20px;margin:26px 0 10px}
 .place{color:var(--muted);font-size:15px}
 button,select,input{font:inherit;color:inherit}
 button{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2a7fd4;outline-offset:2px}
 .row{display:flex;gap:8px;margin-top:14px}
 select,input{flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
@@ -252,14 +253,14 @@ async function load(){
   if(!state.zones || state.zones.key!==key || state.zones.status==='error'){
     state.zones = {key, status:'loading'};
     fetchZones(lat,lon)
-      .then(list => { if(state.zones.key===key) state.zones = {key, status:'ok', list}; })
-      .catch(e => { if(state.zones.key===key) state.zones = {key, status:'error', err:String(e.message||e)}; })
-      .then(() => { if(state.zones.key===key && state.dataKey===key) safeRender(); });
+      .then(list => { if(state.zones && state.zones.key===key) state.zones = {key, status:'ok', list}; })
+      .catch(e => { if(state.zones && state.zones.key===key) state.zones = {key, status:'error', err:String(e.message||e)}; })
+      .then(() => { if(state.zones && state.zones.key===key && state.dataKey===key) safeRender(); });
   }
   $('out').innerHTML = '<div class="msg">Memuat data cuaca…</div>';
   let data;
   try{
-    const r = await fetch(u);
+    const r = await fetch(u, {cache:'no-store'});
     if(!r.ok) throw new Error('Pelayan cuaca membalas HTTP '+r.status);
     data = await r.json();
     if(!data || !data.current || !data.hourly || !data.daily) throw new Error('Data cuaca tidak lengkap');
@@ -269,6 +270,7 @@ async function load(){
   }
   if(key !== state.lat+','+state.lon) return; // lokasi telah bertukar
   state.data = data; state.dataKey = key;
+  state.checkedAt = new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   safeRender();
 }
 function safeRender(){
@@ -332,6 +334,7 @@ function render(){
     <div class="verdict ${CSS[lv]}">
       <div class="num">${banned?'Zon larangan: jangan terbang':zloading?'Menyemak zon larangan…':LABEL[lv]}</div>
       <p>${sub}</p>
+      <p style="font-size:13px;opacity:.8">Disemak pada ${state.checkedAt}</p>
     </div>
     <div class="wind">
       ${dial}
@@ -467,7 +470,16 @@ function doSearch(){
   search();
 }
 
-$('refresh').addEventListener('click', ()=> state.mode==='gps' ? locate() : (state.lat===null ? doSearch() : load()));
+function refreshAll(){
+  // Padam semua data lama: cuaca, zon larangan dan lokasi, kemudian ambil semula dari awal.
+  state.data = null; state.dataKey = null; state.zones = null; state.lat = null; state.lon = null;
+  $('out').innerHTML = '<div class="msg">Memuat semula…</div>';
+  $('refresh').disabled = true; setTimeout(()=>{ $('refresh').disabled = false; }, 1500);
+  if(state.mode==='gps'){ locate(); return; }
+  if($('q').value.trim()){ $('place').textContent = 'Mencari…'; doSearch(); }
+  else setMode('search');
+}
+$('refresh').addEventListener('click', refreshAll);
 $('cls').addEventListener('change', ()=> state.data && render());
 $('go').addEventListener('click', doSearch);
 $('q').addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(); });
