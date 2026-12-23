@@ -89,6 +89,18 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
 <script>
 {
 const P=[
+["Kulit Buku Lutsinar Berperekat Sendiri S/M/L Kalis Air","RM3.00","4k+/bulan","5VXsp8VWkt","https://down-tx-my.img.susercontent.com/file/sg-11134201-8258h-muyjxl37xvd143","2026-12-23"],
+["ABARO 992323 Kasut Sekolah Anti-Bakteria","RM44.99","4k+/bulan","9fNRmo1vNq","https://down-tx-my.img.susercontent.com/file/my-11134207-820lh-mwzhmgp50h7k90","2026-12-23"],
+["Stoking Sekolah Hitam Dari Kilang","RM1.31","6k+/bulan","60U9Q4y5Rw","https://down-tx-my.img.susercontent.com/file/my-11134207-820ld-mi8iw8qpa03kac","2026-12-23"],
+["Beg Pensel Lutsinar Mesh 2 Lapis Besar","RM3.00","1k+/bulan","3VmoRVJELz","https://down-tx-my.img.susercontent.com/file/sg-11134201-8259r-muu4jtprhipv12","2026-12-23"],
+["Kotak Pensel Kanvas Double Zip Muatan Besar","RM1.20","10k+/bulan","9V41aXenb4","https://down-tx-my.img.susercontent.com/file/my-11134207-820ld-mlh9ookb2hhe9c","2026-12-23"],
+["MODOFO Spin Mop 360 dengan Baldi Self-Cleaning","RM15.90","2k+/bulan","8poKnKULtq","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasd-m6f3uik6xh89a7","2026-12-23"],
+["Mop Tisu Electrostatic Pakai Buang","RM0.75","4k+/bulan","1gLAGAzpxr","https://down-tx-my.img.susercontent.com/file/sg-11134202-7rfg2-m9893iko1rbl8f","2026-12-23"],
+["cottonhome Tuala Mandi 100% Kapas 70x140cm","RM10.52","4k+/bulan","6VQQ14P5fm","https://down-tx-my.img.susercontent.com/file/my-11134207-820lh-mwjra28pvor53f","2026-12-23"],
+["cottonhome Tuala Mandi Budak 100% Kapas","RM7.59","4k+/bulan","7fcNPE6Dlv","https://down-tx-my.img.susercontent.com/file/my-11134207-820lh-mwjrfxlgklxn2c","2026-12-23"],
+["Plastik Beg Sampah HDPE S/M/L/XL","RM2.79","4k+/bulan","1CwH9eECs","https://down-tx-my.img.susercontent.com/file/my-11134207-7rasd-m9iazhedo06dc9","2026-12-23"],
+["Beg Sampah Tali Serut Tebal 200pcs 10L-18L","RM10.90","3k+/bulan","1LiJrcLp9m","https://down-tx-my.img.susercontent.com/file/my-11134207-820lb-mreil8nmnh1g4c","2026-12-23"],
+["Sarung Bantal 100% Cotton Premium Bercorak","RM1.65","5k+/bulan","3B9y2zwdTg","https://down-tx-my.img.susercontent.com/file/my-11134207-7r98r-lnl6ocilu7wdb7","2026-12-23"],
 ["SKINTIFIC Damask Rose Whipped Cleanser Pencuci Muka","RM16.97","10k+/bulan","40j4F8KlQI","https://down-tx-my.img.susercontent.com/file/my-11134207-820l7-mpunw6xqjuob4b","2026-12-22"],
 ["Arabic Bakhoor Noora 50gm dari Dubai","RM59.99","","1qeZezBSui","https://down-tx-my.img.susercontent.com/file/sg-11134201-7rd52-m78ul9fn30ra24","2026-12-22"],
 ["UNIHON Lembaran PBD 2027 Sekolah Rendah Tahun 1-6","RM7.90","3k+/bulan","50bbL9iOx9","https://down-tx-my.img.susercontent.com/file/my-11134207-820lf-mujc1h3aztvkb3","2026-12-22"],
@@ -444,14 +456,14 @@ const DEAL=new Set(["9zzxbNZQuK", "2gDMrv3Yhy", "4LLaqzyb76", "3B9dSrIzKw", "2BH
 const C=[
 ["Semua",null],
 ["🆕 Baru",null],
-["🎒 Sekolah",/sekolah|school|pencil case|pensel|lunch box|bekas makanan|tadika|pra sekolah|alat tulis|stationery/i],
+["🎒 Sekolah",/sekolah|school|pencil case|pensel|lunch box|bekas makanan|tadika|pra sekolah|kulit buku|alat tulis|stationery/i],
 ["Kipas",/fan|kipas/i],
 ["Kereta",/tayar|tyre|car |dashcam|dash cam|dvr|motul|chain lube|jump starter|steering|perodua|car$|car player|perfume|fragrance|engine oil|kereta/i],
 ["CCTV",/cctv|camera c|tapo|camera wifi|security cam|xiaomi.*camera|srihome|smart camera/i],
 ["Powerbank & charger",/power ?bank|charger|cable|adapter|hub|extension plug|\bgan\b/i],
 ["Gadget & audio",/earbuds|earphone|headphone|microphone|keyboard|mouse|soundbar|sound bar|speaker|watch|band 11|projector|osmo|action camera|smart tag|label printer|smartphone|router|modem|mesh wifi|mifi|playstation|speed cube|pc desktop|screen protector|case for iphone|phone holder/i],
 ["Botol & tumbler",/tumbler|bottle/i],
-["Rumah & dapur",/solar|bakhoor|bukhoor|rak kasut|kopi|torch|pisau|knife|balang|rak pinggan|lipas|lampu suluh|keychain light|langsir|dumbbell|kalendar|degreaser|tissue|tisu|wipes|dish|rack|mat|garbage|vacuum cleaner|storage|tool|drill|wrench|spanar|pet |kerusi|chair|koolfever|sambal|jeruk|shaver|grinder|chopper|downlight|flood light|air fryer|cooker|kotak|\btable|treadmill|walking pad|lifter|diaper|bean bag|kucing|litter|cat scratch|cutlery|utensil|sudu|frying|grill pan|coklat|kucing|cat food/i],
+["Rumah & dapur",/solar|mop|tuala|towel|beg sampah|sarung bantal|bakhoor|bukhoor|rak kasut|kopi|torch|pisau|knife|balang|rak pinggan|lipas|lampu suluh|keychain light|langsir|dumbbell|kalendar|degreaser|tissue|tisu|wipes|dish|rack|mat|garbage|vacuum cleaner|storage|tool|drill|wrench|spanar|pet |kerusi|chair|koolfever|sambal|jeruk|shaver|grinder|chopper|downlight|flood light|air fryer|cooker|kotak|\btable|treadmill|walking pad|lifter|diaper|bean bag|kucing|litter|cat scratch|cutlery|utensil|sudu|frying|grill pan|coklat|kucing|cat food/i],
 ["Fesyen & travel",/jacket|windbreaker|pants|seluar|new balance|backpack|luggage|pop mart|gold|sandal|jeans|pickleball|tudung|sling bag|beg |wallet|shoes|kasut|sneaker|fishing|baju|backpack|t-shirt|inner|shoe cover|sarung lengan|arm sleeve|tracksuit|telekung|hammock|basikal|bicycle|minyak wangi|sarung batik/i]
 ];
 const dealOn=Date.now()<DEALEND;if(dealOn)C.splice(1,0,[DK,null]);
